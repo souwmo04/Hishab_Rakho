@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import { Switch, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useI18n } from '@/hooks/use-i18n';
@@ -21,13 +21,21 @@ export function Field({ label, hint, error, children }: { label: string; hint?: 
   );
 }
 
-export function Input({ style, prefix, ...props }: TextInputProps & { prefix?: string }) {
+export function Input({ style, prefix, autoFocus, ...props }: TextInputProps & { prefix?: string }) {
   const colors = useColors();
   const [focused, setFocused] = useState(false);
+  const field = useRef<ComponentRef<typeof TextInput>>(null);
+  // Android ignores the keyboard request of a field focused before its sheet's window is ready, so wait a moment.
+  useEffect(() => {
+    if (!autoFocus) return;
+    const timer = setTimeout(() => field.current?.focus(), 250);
+    return () => clearTimeout(timer);
+  }, [autoFocus]);
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 52, borderRadius: radius.md, backgroundColor: colors.sunken, borderWidth: 1.5, borderColor: focused ? colors.accent : colors.sunken, paddingHorizontal: space.md }}>
       {prefix ? <Txt variant="amount" tone="inkMuted" style={{ marginRight: 4 }}>{prefix}</Txt> : null}
       <TextInput
+        ref={field}
         placeholderTextColor={colors.inkMuted}
         cursorColor={colors.accent}
         selectionColor={colors.accent}
@@ -43,6 +51,27 @@ export function Input({ style, prefix, ...props }: TextInputProps & { prefix?: s
         }}
         style={[{ flex: 1, color: colors.ink, fontFamily: fonts.medium, fontSize: 16, paddingVertical: 10 }, style]}
       />
+    </View>
+  );
+}
+
+/**
+ * Uncontrolled on purpose: writing the value back on every key can reorder characters during fast typing,
+ * and behind the dots nobody would notice. Starts empty; remount it to clear it.
+ */
+export function PasswordInput(props: Omit<TextInputProps, 'value' | 'defaultValue' | 'secureTextEntry'>) {
+  const { t } = useI18n();
+  const colors = useColors();
+  const [visible, setVisible] = useState(false);
+  return (
+    <View>
+      <Input {...props} secureTextEntry={!visible} autoCapitalize="none" autoCorrect={false} autoComplete="off" style={{ paddingRight: 44 }} />
+      <Press
+        accessibilityLabel={t(visible ? 'hide_password' : 'show_password')}
+        onPress={() => setVisible(!visible)}
+        style={{ position: 'absolute', right: 2, top: 2, width: 48, height: 48, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={visible ? 'eye_off' : 'eye'} size={22} color={colors.inkMuted} />
+      </Press>
     </View>
   );
 }

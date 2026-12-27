@@ -70,9 +70,12 @@ export async function openBackup(text: string, password: string | null, crypto: 
   const { encryption, data } = readEnvelope(text);
   let plain = data;
   if (encryption) {
+    // Outside the try: a failure here is a fault in the app, not a wrong password.
+    const key = await crypto.deriveKeyHex(password ?? '', encryption.salt, encryption.iterations);
     try {
-      plain = await crypto.decrypt(data, await crypto.deriveKeyHex(password ?? '', encryption.salt, encryption.iterations));
-    } catch {
+      plain = await crypto.decrypt(data, key);
+    } catch (cause) {
+      console.warn('Backup did not decrypt:', cause instanceof Error ? cause.message : 'unknown');
       throw new Error('wrong_password');
     }
   }

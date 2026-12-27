@@ -82,7 +82,9 @@ export function InsightsScreen() {
   const title =
     period === 'month' ? date(range.from, 'month') : period === 'year' ? num(range.from.slice(0, 4)) : `${date(range.from)} – ${date(range.to)}`;
   const spent = data?.sum.expenseMinor ?? 0;
-  const change = data ? percentChange(spent, data.before.expenseMinor) : null;
+  const rawChange = data ? percentChange(spent, data.before.expenseMinor) : null;
+  // Next to an almost empty earlier period the percentage is noise.
+  const change = rawChange !== null && Math.abs(rawChange) > 999 ? null : rawChange;
   const average = wholeTaka(spent / Math.max(1, elapsedDays(range, today)));
   const bars = data?.bars ?? [];
   const barName = (key: string) => (key.length === 7 ? date(`${key}-01`, 'month') : relativeDate(key));

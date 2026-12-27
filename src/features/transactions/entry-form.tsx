@@ -173,7 +173,8 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
             {canTransfer && walletId === toWalletId ? <Txt variant="meta" tone="danger">{t('same_wallet')}</Txt> : null}
           </View>
         ) : (
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: height > 740 ? 152 : 100 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: GUTTER }}>
+          // Half a row peeks out, so it is clear that more categories follow.
+          <ScrollView persistentScrollbar keyboardShouldPersistTaps="handled" style={{ maxHeight: height > 740 ? 178 : 100 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: GUTTER }}>
             {choices.map((c) => (
               <Chip key={c.id} icon={c.icon} iconColor={hue(c.color)} label={categoryName(c)} selected={c.id === categoryId} onPress={() => chooseCategory(c.id)} />
             ))}

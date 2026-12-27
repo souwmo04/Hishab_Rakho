@@ -33,7 +33,7 @@ function Column({ ratio, index, color, max }: { ratio: number; index: number; co
   // A real amount always shows at least a sliver; an empty day shows nothing.
   const target = ratio > 0 ? Math.max(4, ratio * max) : 0;
   useEffect(() => {
-    h.set(reduced ? target : withDelay(Math.min(index * 12, 200), withSpring(target, { damping: 22, stiffness: 190 })));
+    h.set(reduced ? target : withDelay(Math.min(index * 12, 200), withSpring(target, { damping: 22, stiffness: 190, overshootClamping: true })));
   }, [h, index, reduced, target]);
   const style = useAnimatedStyle(() => ({ height: Math.max(0, h.get()) }));
   return <Animated.View style={[{ backgroundColor: color, borderTopLeftRadius: 4, borderTopRightRadius: 4, alignSelf: 'stretch' }, style]} />;

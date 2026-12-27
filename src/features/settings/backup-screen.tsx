@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/fields';
+import { Field, PasswordInput } from '@/components/ui/fields';
 import { Card, LinkRow, Rule, Screen, Section } from '@/components/ui/layout';
 import { Sheet } from '@/components/ui/sheet';
 import { Txt } from '@/components/ui/txt';
@@ -62,10 +62,10 @@ function PasswordForm({ target, onDone }: { target: Target; onDone: () => void }
     <>
       <Txt tone="inkMuted">{t('backup_password_hint')}</Txt>
       <Field label={t('password')} error={touched && first.length < 6 ? t('password_short') : null}>
-        <Input value={first} onChangeText={setFirst} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('password')} />
+        <PasswordInput onChangeText={setFirst} accessibilityLabel={t('password')} />
       </Field>
       <Field label={t('password_again')} error={touched && first.length >= 6 && first !== second ? t('password_mismatch') : null}>
-        <Input value={second} onChangeText={setSecond} secureTextEntry autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('password_again')} onSubmitEditing={submit} />
+        <PasswordInput onChangeText={setSecond} accessibilityLabel={t('password_again')} onSubmitEditing={submit} />
       </Field>
       <Button label={t(busy ? 'working' : 'create_file')} disabled={busy} onPress={submit} />
       <Button kind="ghost" label={t('no_password')} disabled={busy} onPress={() => void skip()} />

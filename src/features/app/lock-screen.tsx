@@ -1,3 +1,4 @@
+import { StatusBar } from 'expo-status-bar';
 import { useCallback, useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,7 +7,7 @@ import { PinPad } from '@/components/pin-pad';
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/hooks/use-i18n';
 import { usePinEntry } from '@/hooks/use-pin-entry';
-import { useColors } from '@/hooks/use-theme';
+import { useColors, useIsDark } from '@/hooks/use-theme';
 import { haptic } from '@/services/haptics';
 import { askBiometric, checkPin, useLock } from '@/services/lock';
 import { GUTTER, space } from '@/theme/tokens';
@@ -14,6 +15,7 @@ import { GUTTER, space } from '@/theme/tokens';
 export function LockScreen() {
   const { t } = useI18n();
   const colors = useColors();
+  const dark = useIsDark();
   const insets = useSafeAreaInsets();
   const biometric = useLock((s) => s.biometric);
   const [message, setMessage] = useState<string | null>(null);
@@ -41,6 +43,7 @@ export function LockScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page, paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: GUTTER, gap: space.lg }}>
+      <StatusBar style={dark ? 'light' : 'dark'} />
       <PinPad title={t('enter_pin')} message={message} pin={pin} onKey={onKey} shake={shake} />
       {biometric ? <Button kind="ghost" icon="fingerprint" label={t('use_biometric')} onPress={() => void tryBiometric()} /> : null}
     </View>

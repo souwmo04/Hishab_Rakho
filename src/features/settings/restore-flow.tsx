@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
-import { Field, Input } from '@/components/ui/fields';
+import { Field, PasswordInput } from '@/components/ui/fields';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/txt';
 import { logBackup, mergeSnapshot, type ConflictPolicy, type MergeReport, type Snapshot } from '@/database/backup';
@@ -74,7 +74,7 @@ export function RestoreFlow({ backup, onDone }: { backup: FoundBackup; onDone: (
         {from}
         {backup.info.encrypted ? (
           <Field label={t('enter_backup_password')} error={error ? t(error) : null}>
-            <Input value={password} onChangeText={setPassword} secureTextEntry autoFocus autoCapitalize="none" autoCorrect={false} accessibilityLabel={t('password')} onSubmitEditing={() => void open()} />
+            <PasswordInput onChangeText={setPassword} autoFocus accessibilityLabel={t('password')} onSubmitEditing={() => void open()} />
           </Field>
         ) : error ? (
           <Txt tone="danger">{t(error)}</Txt>
