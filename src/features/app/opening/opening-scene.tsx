@@ -79,7 +79,7 @@ export function OpeningScene({ opens, onDone }: { opens: number; onDone: () => v
       <Animated.View style={[StyleSheet.absoluteFill, { alignItems: 'center', justifyContent: 'center' }, logo]}>
         <Image source={LOGO} style={{ width: 120, height: 120 }} fadeDuration={0} resizeMode="contain" />
       </Animated.View>
-      <Coin clock={clock} palette={palette} from={h / 2 - COIN / 2} to={coinTop} />
+      <Coin clock={clock} palette={palette} moon={part === 'night'} from={h / 2 - COIN / 2} to={coinTop} />
       <FarBank clock={clock} part={part} palette={palette} w={w} horizon={horizon} />
       <Reflection clock={clock} palette={palette} top={horizon} />
       {traveller === 'kites' ? <Kites clock={clock} w={w} top={h * 0.24} /> : null}

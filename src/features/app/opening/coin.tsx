@@ -11,7 +11,7 @@ export const COIN = 128;
 const RAYS = COIN * 3.4;
 const WEDGES = 14;
 
-function Rays({ color }: { color: string }) {
+function Rays({ color, beams }: { color: string; beams: boolean }) {
   const c = RAYS / 2;
   const wedge = Math.PI / WEDGES / 2;
   const paths = Array.from({ length: WEDGES }, (_, i) => {
@@ -27,15 +27,21 @@ function Rays({ color }: { color: string }) {
           <Stop offset="0.3" stopColor={color} stopOpacity="0.6" />
           <Stop offset="1" stopColor={color} stopOpacity="0" />
         </RadialGradient>
+        <RadialGradient id="glow" gradientUnits="userSpaceOnUse" cx={c} cy={c} r={c * 0.72}>
+          <Stop offset="0.36" stopColor={color} stopOpacity="0.75" />
+          <Stop offset="0.6" stopColor={color} stopOpacity="0.25" />
+          <Stop offset="1" stopColor={color} stopOpacity="0" />
+        </RadialGradient>
       </Defs>
-      <Circle cx={c} cy={c} r={c * 0.62} fill="url(#ray)" opacity={0.7} />
-      <G>{paths}</G>
+      <Circle cx={c} cy={c} r={c * 0.72} fill="url(#glow)" />
+      {/* The moon only glows. */}
+      {beams ? <G>{paths}</G> : null}
     </Svg>
   );
 }
 
 /** The taka coin is tossed up out of the logo and stays in the sky as the sun, or at night as the moon. */
-export function Coin({ clock, palette, from, to }: { clock: Clock; palette: Palette; from: number; to: number }) {
+export function Coin({ clock, palette, moon, from, to }: { clock: Clock; palette: Palette; moon: boolean; from: number; to: number }) {
   const place = useAnimatedStyle(() => {
     const ms = clock.get();
     const p = during(ms, 180, 1080);
@@ -55,7 +61,7 @@ export function Coin({ clock, palette, from, to }: { clock: Clock; palette: Pale
   });
   return (
     <Animated.View style={[styles.place, place]}>
-      <Animated.View style={[styles.rays, rays]}><Rays color={palette.rays} /></Animated.View>
+      <Animated.View style={[styles.rays, rays]}><Rays color={palette.rays} beams={!moon} /></Animated.View>
       <Animated.View style={face}>
         <Svg width={COIN} height={COIN} viewBox="0 0 128 128">
           <Defs>
