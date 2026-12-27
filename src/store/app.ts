@@ -12,6 +12,8 @@ export interface Settings {
   onboarded: boolean;
   /** The first-open guide was finished or closed. */
   guideSeen: boolean;
+  /** What the app calls the user. Empty until they say. */
+  userName: string;
   language: Language;
   digits: Digits;
   theme: 'system' | 'light' | 'dark';
@@ -26,6 +28,7 @@ const deviceLanguage: Language = getLocales()[0]?.languageCode === 'bn' ? 'bn' :
 const DEFAULTS: Settings = {
   onboarded: false,
   guideSeen: false,
+  userName: '',
   language: deviceLanguage,
   digits: deviceLanguage === 'bn' ? 'bangla' : 'latin',
   theme: 'system',
