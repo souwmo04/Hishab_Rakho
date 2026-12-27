@@ -72,7 +72,7 @@ Home · Activity · **＋** · Money (wallets and dues) · Insights. Settings op
 ## Opening scene and guide (version 1.2)
 
 **Opening scene.** The brief was an opening people like to see again. Guides on launch screens agree on two things: keep
-it short, and never make people wait for it ([Android](https://developer.android.com/develop/ui/views/launch/splash-screen),
+it short, and never make people wait for it ([Android](https://developer.android.com/guide/topics/ui/splash-screen),
 [UX Planet](https://uxplanet.org/splash-screen-design-best-practices-8148096e2fd5)). What makes one worth watching twice is
 that it is not the same twice.
 
