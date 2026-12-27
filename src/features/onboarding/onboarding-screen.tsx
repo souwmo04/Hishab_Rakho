@@ -5,7 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
 import { CoverStatusBar } from '@/components/ui/cover-status-bar';
-import { Chip, OptionRow } from '@/components/ui/fields';
+import { Chip, Field, Input, OptionRow } from '@/components/ui/fields';
 import { GoogleButton } from '@/components/ui/google-button';
 import { Icon } from '@/components/ui/icon';
 import { Press } from '@/components/ui/press';
@@ -15,13 +15,14 @@ import { PERSONAS, WALLET_PRESETS, type Persona } from '@/constants/presets';
 import { seed } from '@/database/seed';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
-import { accountError } from '@/features/settings/account-section';
+import { useAccountWork } from '@/features/settings/use-sign-in';
 import type { Language } from '@/i18n';
 import { haptic } from '@/services/haptics';
-import { restoreCopy, signIn } from '@/store/account';
+import { restoreCopy, useAccount } from '@/store/account';
 import { mutate, setSettings, useApp } from '@/store/app';
 import { showToast } from '@/store/toast';
 import { fonts, GUTTER, radius, space } from '@/theme/tokens';
+import { cleanName, NAME_MAX } from '@/utils/name';
 
 const LANGUAGES: { value: Language; label: string }[] = [
   { value: 'bn', label: 'বাংলা' },
@@ -29,10 +30,14 @@ const LANGUAGES: { value: Language; label: string }[] = [
 ];
 
 export function OnboardingScreen() {
-  const [step, setStep] = useState(0);
+  // After switching to a new account the sign-in is done already.
+  const [step, setStep] = useState(() => (useAccount.getState().account ? 1 : 0));
+  const [name, setName] = useState(() => useApp.getState().settings.userName);
   const [persona, setPersona] = useState<Persona>('student');
   const [wallets, setWallets] = useState<string[]>(['cash']);
-  const [busy, setBusy] = useState(false);
+  const [finishing, setFinishing] = useState(false);
+  const { busy: entering, run, enter } = useAccountWork();
+  const busy = finishing || entering;
   const { t } = useI18n();
   const colors = useColors();
   const hue = useHue();
@@ -40,37 +45,32 @@ export function OnboardingScreen() {
   const language = useApp((s) => s.settings.language);
 
   const finish = async () => {
-    setBusy(true);
+    setFinishing(true);
     try {
       await mutate((db) => seed(db, persona, wallets));
-      await setSettings({ onboarded: true });
+      await setSettings({ onboarded: true, userName: cleanName(name) });
     } catch {
       showToast(t('save_failed'), { tone: 'error' });
-      setBusy(false);
+      setFinishing(false);
     }
   };
 
   /** Returning users skip the setup: their own categories and wallets come back. */
   const enterWithGoogle = async () => {
-    setBusy(true);
-    try {
-      const copy = await signIn();
-      if (copy) {
-        const { added } = await restoreCopy(copy);
-        // They know the app already; the guide stays available in Settings.
-        await setSettings({ onboarded: true, guideSeen: true });
-        haptic.success();
-        showToast(t('restored', { n: added }));
-        return;
-      }
-      if (copy === null) {
-        showToast(t('signed_in'));
-        setStep(1);
-      }
-    } catch (error) {
-      showToast(t(accountError(error)), { tone: 'error' });
+    const copy = await enter();
+    if (copy === undefined) return;
+    if (copy === null) {
+      showToast(t('signed_in'));
+      setName(useApp.getState().settings.userName);
+      setStep(1);
+      return;
     }
-    setBusy(false);
+    const report = await run(() => restoreCopy(copy));
+    if (!report) return;
+    // They know the app already; the guide stays available in Settings.
+    await setSettings({ onboarded: true, guideSeen: true });
+    haptic.success();
+    showToast(t('restored', { n: report.added }));
   };
 
   if (step === 0) {
@@ -103,11 +103,12 @@ export function OnboardingScreen() {
             );
           })}
         </View>
-        <Press disabled={busy} onPress={() => setStep(1)} style={{ minHeight: 56, borderRadius: radius.md, backgroundColor: colors.marigold, alignItems: 'center', justifyContent: 'center' }}>
-          <Txt tone="onMarigold" style={{ fontFamily: fonts.bold, fontSize: 17 }}>{t('next')}</Txt>
+        <Txt tone="onCover" style={{ fontFamily: fonts.bold, fontSize: 18, lineHeight: 26 }}>{t('save_account')}</Txt>
+        <Txt variant="label" tone="onCoverMuted" style={{ marginBottom: space.md }}>{t('save_account_body')}</Txt>
+        <GoogleButton label={t(entering ? 'working' : 'continue_google')} disabled={busy} onPress={() => void enterWithGoogle()} />
+        <Press disabled={busy} onPress={() => setStep(1)} style={{ minHeight: 52, marginTop: space.sm, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt tone="onCover" style={{ fontFamily: fonts.semibold }}>{t('without_account')}</Txt>
         </Press>
-        <Txt variant="label" tone="onCoverMuted" align="center" style={{ marginTop: space.lg, marginBottom: space.sm }}>{t('used_before')}</Txt>
-        <GoogleButton label={t(busy ? 'working' : 'continue_google')} disabled={busy} onPress={() => void enterWithGoogle()} />
       </View>
     );
   }
@@ -115,7 +116,15 @@ export function OnboardingScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.page, paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg }}>
       <Reveal key={step} entering={FadeIn.duration(220)} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xl }}>
+        <ScrollView keyboardShouldPersistTaps="handled" contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xl }}>
+          {step === 1 ? (
+            <View style={{ marginBottom: space.xxl }}>
+              <Txt variant="title" accessibilityRole="header" style={{ marginBottom: space.md }}>{t('name_title')}</Txt>
+              <Field label={`${t('your_name')} (${t('optional')})`}>
+                <Input value={name} onChangeText={setName} maxLength={NAME_MAX * 2} autoCapitalize="words" autoCorrect={false} placeholder={t('name_hint')} accessibilityLabel={t('your_name')} returnKeyType="done" />
+              </Field>
+            </View>
+          ) : null}
           <Txt variant="title" accessibilityRole="header">{t(step === 1 ? 'who_are_you' : 'which_wallets')}</Txt>
           <Txt tone="inkMuted" style={{ marginTop: space.xs, marginBottom: space.xl }}>{t(step === 1 ? 'who_hint' : 'which_hint')}</Txt>
           {step === 1 ? (
