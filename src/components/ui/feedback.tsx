@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors } from '@/hooks/use-theme';
+import { useGuide } from '@/store/guide';
 import { hideToast, useFeedback } from '@/store/toast';
 import { GUTTER, radius, space } from '@/theme/tokens';
 
@@ -19,6 +20,7 @@ function Toast() {
   const toast = useFeedback((s) => s.toast);
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const guideHeight = useGuide((s) => s.height);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(hideToast, toast.action || toast.tone !== 'neutral' ? 5000 : 2600);
@@ -26,7 +28,7 @@ function Toast() {
   }, [toast]);
   if (!toast) return null;
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: insets.bottom + 84 }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: insets.bottom + 84 + guideHeight }}>
       <Reveal
         key={toast.id}
         entering={FadeInDown.duration(220)}

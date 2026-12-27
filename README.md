@@ -1,6 +1,6 @@
 # Hishab Rakho · হিসাব রাখো
 
-An offline-first money notebook for Android, in English and Bangla. Record what you spend, earn, move between wallets, lend and borrow. No account, no server and no internet needed: records stay on the phone in an encrypted database.
+An offline-first money notebook for Android, in English and Bangla. Record what you spend, earn, move between wallets, lend and borrow. It works without internet or an account, in an encrypted database on the phone. Signing in with Google is optional and keeps a copy in the user's own Google account.
 
 Built with Expo SDK 58, React Native, TypeScript and SQLite.
 
@@ -59,6 +59,7 @@ In the cloud with an Expo account: `npx eas-cli@latest build -p android --profil
 - **Budgets.** Daily, weekly or monthly, for everything or one category, with a warning near and over the limit.
 - **Activity.** Search and filters, editing, swipe to delete with undo.
 - **Privacy.** Encrypted database, PIN lock with fingerprint or face, hidden amounts.
+- **Account.** Continue with Google: records save by themselves to a private folder in the user's own Google Drive and come back after a reinstall.
 - **Backup.** Password-encrypted backup file, restore with a preview, and CSV export.
 - English and Bangla, Latin or Bangla digits, light and dark themes, reduced-motion and screen-reader support.
 
@@ -71,7 +72,7 @@ src/
   components/     Shared UI: ui/ (basics), charts/, keypad, calendar, pickers
   database/       Migrations, repositories (all SQL), backup merge
   services/       App lock, haptics, entry saving, backup files, Drive
-  store/          Zustand: settings, data version, toasts
+  store/          Zustand: settings, data version, account, toasts
   hooks/          useQuery, useI18n, useTheme, useCatalog, useToday
   i18n/           English and Bangla messages and dates
   utils/          Money (integer poisha), dates, ids
@@ -79,7 +80,7 @@ src/
 modules/pbkdf2/   Small Kotlin module that turns a backup password into a key quickly
 plugins/          Expo config plugin: Windows build paths and release signing
 tests/            Run against real SQLite through node:sqlite
-docs/             Design notes, Google Drive setup
+docs/             Design notes, Google sign-in setup
 ```
 
 | Decision | Why |
@@ -109,8 +110,9 @@ Two views sit on top: `ledger` (every change to a wallet) and `activity` (everyt
 
 ## Known limits
 
-- **A backup is the only way back from a lost phone or an uninstall.** The app never uploads anything by itself.
-- Google Drive backup is written but switched off and untested. See [docs/GOOGLE_DRIVE.md](docs/GOOGLE_DRIVE.md).
+- **Without signing in or making a backup file, a lost phone or an uninstall loses the records.**
+- Google sign-in must be registered once by the app's owner before it works. See [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md).
+- One account on two phones is not a live sync: saving pauses until the user combines the records.
 - Not built yet: recurring entries, bill reminders, savings goals, split bills, receipt photos and PDF reports.
 - One currency (taka).
 - A forgotten PIN cannot be recovered. Clearing the app's data removes the lock and the records with it.

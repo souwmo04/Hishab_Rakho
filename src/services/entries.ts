@@ -3,6 +3,7 @@ import {
 } from '@/database/repositories';
 import { createI18n } from '@/hooks/use-i18n';
 import { getDb, mutate, useApp } from '@/store/app';
+import { guideSaw } from '@/store/guide';
 import { showToast } from '@/store/toast';
 import type { ActivityItem, Transaction, Transfer } from '@/types/models';
 import { toLocalDate } from '@/utils/date';
@@ -15,6 +16,7 @@ const i18n = () => createI18n(useApp.getState().settings);
 export async function recordTransaction(t: Transaction, isNew: boolean): Promise<void> {
   await mutate((db) => saveTransaction(db, t));
   haptic.success();
+  guideSaw(isNew ? 'added' : 'changed', t.id);
   const { t: text, plainMoney } = i18n();
   if (t.kind === 'expense' && (await warnAboutBudgets(t))) return;
   showToast(isNew ? text(t.kind === 'expense' ? 'saved_expense' : 'saved_income', { amount: plainMoney(t.amountMinor) }) : text('saved_changes'));
@@ -44,6 +46,7 @@ async function warnAboutBudgets(t: Transaction): Promise<boolean> {
 export async function recordTransfer(transfer: Transfer, isNew: boolean): Promise<void> {
   await mutate((db) => saveTransfer(db, transfer));
   haptic.success();
+  guideSaw(isNew ? 'added' : 'changed', transfer.id);
   const { t, plainMoney } = i18n();
   showToast(isNew ? t('saved_transfer', { amount: plainMoney(transfer.amountMinor) }) : t('saved_changes'));
 }
@@ -64,5 +67,6 @@ export async function deleteEntry(item: Pick<ActivityItem, 'id' | 'source'>): Pr
     await mutate((db) => deleteTransaction(db, item.id));
   }
   haptic.press();
+  guideSaw('removed', item.id, restore);
   showToast(t('entry_deleted'), { action: { label: t('undo'), run: () => void restore() } });
 }

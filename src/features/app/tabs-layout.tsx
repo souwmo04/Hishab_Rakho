@@ -1,16 +1,20 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 
+import { GuideCard } from '@/features/guide/guide-card';
+
 import { TabBar } from './tab-bar';
 
 function renderTabBar({ state, navigateToTab }: BottomTabBarProps) {
+  const active = state.routes[state.index].name;
+  const select = (name: string) => {
+    const route = state.routes.find((r) => r.name === name);
+    if (route) navigateToTab(route.key);
+  };
   return (
-    <TabBar
-      active={state.routes[state.index].name}
-      onSelect={(name) => {
-        const route = state.routes.find((r) => r.name === name);
-        if (route) navigateToTab(route.key);
-      }}
-    />
+    <>
+      <GuideCard active={active} onSelect={select} />
+      <TabBar active={active} onSelect={select} />
+    </>
   );
 }
 

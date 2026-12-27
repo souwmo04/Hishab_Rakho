@@ -18,6 +18,7 @@ import { useCatalog } from '@/hooks/use-catalog';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
 import { deleteEntry, recordTransaction, recordTransfer } from '@/services/entries';
+import { useGuide } from '@/store/guide';
 import { showToast } from '@/store/toast';
 import { fonts, GUTTER, radius, space } from '@/theme/tokens';
 import type { Transaction, Transfer } from '@/types/models';
@@ -79,6 +80,7 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
   /** True while the amount came from the category's usual amount, so the first key replaces it. */
   const [suggested, setSuggested] = useState(!editing && !!initialCategory?.defaultMinor);
   const saving = useRef(false);
+  const guide = useGuide((s) => (editing ? s.step === 'edit' && 'guide_edit_hint' : s.step === 'add' && 'guide_add_hint'));
 
   const amount = parseMoney(text) ?? 0;
   const localDate = toLocalDate(at);
@@ -152,6 +154,11 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
         </View>
         {editing ? <IconButton icon="trash" label={t('delete')} color={colors.danger} onPress={() => void remove()} /> : <View style={{ width: 12 }} />}
       </View>
+      {guide ? (
+        <View style={{ marginHorizontal: GUTTER, marginTop: space.sm, paddingLeft: space.md, borderLeftWidth: 4, borderLeftColor: colors.marigold }}>
+          <Txt variant="label" accessibilityLiveRegion="polite">{t(guide)}</Txt>
+        </View>
+      ) : null}
 
       <View style={{ flex: 1, justifyContent: 'center', paddingHorizontal: GUTTER, minHeight: 84 }}>
         <AmountDisplay text={text} suggested={suggested} label={`${t('amount')}: ${plainMoney(amount)}`} tone={mode === 'income' ? 'income' : 'ink'} />
@@ -174,7 +181,7 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
           </View>
         ) : (
           // Half a row peeks out, so it is clear that more categories follow.
-          <ScrollView persistentScrollbar keyboardShouldPersistTaps="handled" style={{ maxHeight: height > 740 ? 178 : 100 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: GUTTER }}>
+          <ScrollView persistentScrollbar keyboardShouldPersistTaps="handled" style={{ maxHeight: height > 740 && !guide ? 178 : 100 }} contentContainerStyle={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, paddingHorizontal: GUTTER }}>
             {choices.map((c) => (
               <Chip key={c.id} icon={c.icon} iconColor={hue(c.color)} label={categoryName(c)} selected={c.id === categoryId} onPress={() => chooseCategory(c.id)} />
             ))}

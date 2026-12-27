@@ -11,6 +11,7 @@ import { Txt } from '@/components/ui/txt';
 import { useI18n } from '@/hooks/use-i18n';
 import { useLock } from '@/services/lock';
 import { setSettings, useApp } from '@/store/app';
+import { startGuide } from '@/store/guide';
 import { space } from '@/theme/tokens';
 import type { WeekStart } from '@/utils/date';
 
@@ -66,6 +67,16 @@ export function SettingsScreen() {
           <LinkRow icon="file_out" label={t('backup')} onPress={() => router.push('/backup')} />
         </Card>
       </Section>
+      <Card>
+        <LinkRow
+          icon="book"
+          label={t('guide_again')}
+          onPress={() => {
+            startGuide();
+            router.dismissTo('/');
+          }}
+        />
+      </Card>
       <Txt variant="meta" tone="inkMuted">{t('about', { version: Constants.expoConfig?.version ?? '' })}</Txt>
       <Sheet open={choosingWeek} onClose={() => setChoosingWeek(false)} title={t('week_starts')}>
         <View>

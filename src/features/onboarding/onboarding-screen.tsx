@@ -57,7 +57,8 @@ export function OnboardingScreen() {
       const copy = await signIn();
       if (copy) {
         const { added } = await restoreCopy(copy);
-        await setSettings({ onboarded: true });
+        // They know the app already; the guide stays available in Settings.
+        await setSettings({ onboarded: true, guideSeen: true });
         haptic.success();
         showToast(t('restored', { n: added }));
         return;

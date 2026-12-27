@@ -10,6 +10,8 @@ import type { Digits } from '@/utils/money';
 
 export interface Settings {
   onboarded: boolean;
+  /** The first-open guide was finished or closed. */
+  guideSeen: boolean;
   language: Language;
   digits: Digits;
   theme: 'system' | 'light' | 'dark';
@@ -23,6 +25,7 @@ const deviceLanguage: Language = getLocales()[0]?.languageCode === 'bn' ? 'bn' :
 
 const DEFAULTS: Settings = {
   onboarded: false,
+  guideSeen: false,
   language: deviceLanguage,
   digits: deviceLanguage === 'bn' ? 'bangla' : 'latin',
   theme: 'system',

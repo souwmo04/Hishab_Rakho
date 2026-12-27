@@ -1,12 +1,14 @@
 import { useRouter } from 'expo-router';
-import { memo } from 'react';
+import { memo, useEffect, useRef } from 'react';
 import { View } from 'react-native';
-import Swipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
+import { GuideRing } from '@/features/guide/guide-ring';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useI18n, type I18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
 import { deleteEntry } from '@/services/entries';
+import { useGuide } from '@/store/guide';
 import { fonts, space, type Colors } from '@/theme/tokens';
 import type { ActivityItem } from '@/types/models';
 import { toLocalDate } from '@/utils/date';
@@ -63,6 +65,14 @@ interface RowProps {
 
 const Row = memo(function Row({ item, catalog, i18n, colors, iconColor, showDate }: RowProps) {
   const router = useRouter();
+  const guide = useGuide((s) => (s.entryId === item.id && (s.step === 'edit' || s.step === 'remove') ? s.step : null));
+  const swipe = useRef<SwipeableMethods>(null);
+  useEffect(() => {
+    if (guide !== 'remove') return;
+    // The guide shows the swipe by doing it, and leaves the bin open to press.
+    const timer = setTimeout(() => swipe.current?.openRight(), 900);
+    return () => clearTimeout(timer);
+  }, [guide]);
   const { title, detail, icon } = describeItem(item, catalog, i18n);
   const flow = direction(item.kind);
   const amount = i18n.money(item.amountMinor);
@@ -95,11 +105,13 @@ const Row = memo(function Row({ item, catalog, i18n, colors, iconColor, showDate
           {flow === 'in' && !i18n.hideAmounts ? `+${amount}` : amount}
         </Txt>
       </View>
+      {guide ? <GuideRing radius={4} /> : null}
     </Press>
   );
   if (item.source !== 'transaction' && item.source !== 'transfer') return row;
   return (
     <Swipeable
+      ref={swipe}
       friction={1.6}
       rightThreshold={56}
       overshootRight={false}
