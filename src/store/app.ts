@@ -57,6 +57,15 @@ export async function loadLook(): Promise<void> {
   useApp.setState((s) => ({ settings: { ...s.settings, language, digits, theme } }));
 }
 
+const OPENS_KEY = 'hishab.opens';
+
+/** How many times the app had been started before, so the opening scene can change every time. */
+export async function nextOpen(): Promise<number> {
+  const opens = Number(await SecureStore.getItemAsync(OPENS_KEY)) || 0;
+  void SecureStore.setItemAsync(OPENS_KEY, String(opens + 1)).catch(() => undefined);
+  return opens;
+}
+
 export async function attachDatabase(db: Db): Promise<void> {
   const saved = await readSettings(db);
   const settings: Record<string, unknown> = { ...useApp.getState().settings };
