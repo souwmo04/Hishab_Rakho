@@ -61,6 +61,10 @@ app's voice. Amounts use weight 700–800 and tabular figures.
 **Chart colours:** ten hues per theme, checked with a script for lightness band, chroma, colour-blind separation of neighbours and
 contrast against the sheet colour. Category charts always carry names and percentages, so colour is never the only cue.
 
+**Living cover:** the opening scene stays on, quietly, behind the numbers on the red covers. Land and water are only darker reds, so white text gains
+contrast. The coin is the sun or the moon, a boat, rickshaw or kites pass behind the bars on Home, and a touch flips the coin. Nothing bright sits
+behind an amount: the coin fades when a long amount comes near it, and stars keep to the right. The scene slows to a stop after 26 seconds to spare the battery.
+
 **Motion:** springs for things the finger moves, 180–320 ms fades for things that appear. Numbers roll, stitches fill, the tab marker slides.
 All of it is switched off when the system's reduced-motion setting is on.
 
