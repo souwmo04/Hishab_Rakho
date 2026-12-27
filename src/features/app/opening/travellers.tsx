@@ -87,7 +87,7 @@ function Kite({ clock, x, y, size, delay, colors, id }: { clock: Clock; x: numbe
   const style = useAnimatedStyle(() => {
     const ms = clock.get();
     const up = easeOut(during(ms, delay, delay + 1500));
-    return { transform: [{ translateX: x + 12 * sway(ms, 2600, delay) }, { translateY: y + (1 - up) * 420 + 9 * sway(ms, 1900, delay) }, { rotate: `${12 + 9 * sway(ms, 2300, delay)}deg` }] };
+    return { opacity: during(ms, delay, delay + 250), transform: [{ translateX: x + 12 * sway(ms, 2600, delay) }, { translateY: y + (1 - up) * 420 + 9 * sway(ms, 1900, delay) }, { rotate: `${12 + 9 * sway(ms, 2300, delay)}deg` }] };
   });
   return (
     <Animated.View style={[{ position: 'absolute', transformOrigin: '50% 30%' }, style]}>
