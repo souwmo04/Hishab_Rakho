@@ -12,6 +12,8 @@ export interface Settings {
   onboarded: boolean;
   /** The first-open guide was finished or closed. */
   guideSeen: boolean;
+  /** Screens whose first-visit tip was shown. */
+  tipsSeen: string[];
   /** What the app calls the user. Empty until they say. */
   userName: string;
   language: Language;
@@ -28,6 +30,7 @@ const deviceLanguage: Language = getLocales()[0]?.languageCode === 'bn' ? 'bn' :
 const DEFAULTS: Settings = {
   onboarded: false,
   guideSeen: false,
+  tipsSeen: [],
   userName: '',
   language: deviceLanguage,
   digits: deviceLanguage === 'bn' ? 'bangla' : 'latin',
