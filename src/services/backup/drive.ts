@@ -19,13 +19,21 @@ function configure() {
   configured = true;
 }
 
-/** Returns the account's email, or null when the user closes the dialog. */
-export async function signInWithGoogle(): Promise<string | null> {
+export interface GoogleUser {
+  email: string;
+  /** First name, to suggest as the user's name. */
+  name: string;
+}
+
+/** Returns null when the user closes the dialog. */
+export async function signInWithGoogle(): Promise<GoogleUser | null> {
   configure();
   try {
     await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     const response = await GoogleSignin.signIn();
-    return isSuccessResponse(response) ? response.data.user.email : null;
+    if (!isSuccessResponse(response)) return null;
+    const { email, givenName, name } = response.data.user;
+    return { email, name: givenName ?? name ?? '' };
   } catch (error) {
     const code = isErrorWithCode(error) ? error.code : '';
     if (code === statusCodes.SIGN_IN_CANCELLED || code === statusCodes.IN_PROGRESS) return null;
@@ -38,6 +46,15 @@ export async function signInWithGoogle(): Promise<string | null> {
 export async function signOutOfGoogle(): Promise<void> {
   configure();
   await GoogleSignin.signOut();
+}
+
+/** Which account Google would use now, or null when nobody is signed in. */
+export async function currentGoogleEmail(): Promise<string | null> {
+  configure();
+  const user = GoogleSignin.getCurrentUser();
+  if (user) return user.user.email;
+  const silent = await GoogleSignin.signInSilently();
+  return silent.type === 'success' ? silent.data.user.email : null;
 }
 
 async function accessToken(): Promise<string> {
