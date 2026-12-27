@@ -18,6 +18,7 @@ import { useCatalog } from '@/hooks/use-catalog';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
 import { deleteEntry, recordTransaction, recordTransfer } from '@/services/entries';
+import { Buddy } from '@/features/guide/buddy';
 import { useGuide } from '@/store/guide';
 import { showToast } from '@/store/toast';
 import { fonts, GUTTER, radius, space } from '@/theme/tokens';
@@ -155,8 +156,9 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
         {editing ? <IconButton icon="trash" label={t('delete')} color={colors.danger} onPress={() => void remove()} /> : <View style={{ width: 12 }} />}
       </View>
       {guide ? (
-        <View style={{ marginHorizontal: GUTTER, marginTop: space.sm, paddingLeft: space.md, borderLeftWidth: 4, borderLeftColor: colors.marigold }}>
-          <Txt variant="label" accessibilityLiveRegion="polite">{t(guide)}</Txt>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, marginHorizontal: GUTTER, marginTop: space.sm, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: 18, backgroundColor: colors.sheet, borderWidth: 2, borderColor: colors.marigold }}>
+          <Buddy size={38} />
+          <Txt variant="label" accessibilityLiveRegion="polite" style={{ flex: 1 }}>{t(guide)}</Txt>
         </View>
       ) : null}
 
