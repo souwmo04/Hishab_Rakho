@@ -68,3 +68,20 @@ All of it is switched off when the system's reduced-motion setting is on.
 
 Home · Activity · **＋** · Money (wallets and dues) · Insights. Settings opens from Home. Dues share a tab with wallets because both answer
 "where is my money?", and it keeps the bar at four destinations plus the add button.
+
+## Opening scene and guide (version 1.2)
+
+**Opening scene.** The brief was an opening people like to see again. Guides on launch screens agree on two things: keep
+it short, and never make people wait for it ([Android](https://developer.android.com/develop/ui/views/launch/splash-screen),
+[UX Planet](https://uxplanet.org/splash-screen-design-best-practices-8148096e2fd5)). What makes one worth watching twice is
+that it is not the same twice.
+
+- The taka coin is tossed out of the logo and becomes the sun, or the moon at night, over a Bangladeshi river.
+- The sky follows the real hour, and it rains from June to August.
+- A nouka, a rickshaw or kites pass by in turn, so two openings in a row are never the same.
+- It lasts about three seconds, one touch skips it, and it is off when the phone asks for less motion.
+
+**Guide.** Nielsen Norman Group [warns](https://www.nngroup.com/articles/mobile-instructional-overlay/) that several hints in
+a row are forgotten and make an app look harder than it is. So the guide went from eleven steps to three, and each one is
+done rather than read: Poisha, a small coin, points at the real button and moves on when the user has used it. Everything
+else is one short tip, shown once, the first time its screen is opened. Every popup can be closed.
