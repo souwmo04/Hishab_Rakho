@@ -19,7 +19,7 @@ export function nextStep(step: GuideStep, event: GuideEvent, hasEntry: boolean):
   return GUIDE_STEPS[GUIDE_STEPS.indexOf(step) + 1] ?? null;
 }
 
-export const TIPS = { '/activity': 'activity', '/money': 'money', '/insights': 'insights', '/budgets': 'budgets', '/backup': 'backup' } as const;
+export const TIPS = { '/activity': 'activity', '/money': 'money', '/insights': 'insights', '/budgets': 'budgets' } as const;
 export type Tip = (typeof TIPS)[keyof typeof TIPS];
 
 /** One tip per screen, once, and never on top of the guide. */

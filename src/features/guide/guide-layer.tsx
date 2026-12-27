@@ -76,7 +76,7 @@ function Practice({ step }: { step: 'add' | 'edit' | 'remove' }) {
         <Bubble key={step} title={t(`guide_${step}`)} body={t(`guide_${step}_body`)} pointer={{ side: above ? 'bottom' : 'top', x }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.lg }}>
             <Dots step={step} />
-            {step === 'remove' ? null : <Quiet label={t('guide_stop')} onPress={endGuide} />}
+            {step === 'edit' ? <Quiet label={t('guide_stop')} onPress={endGuide} /> : null}
             <Quiet label={t(step === 'remove' ? 'guide_keep' : 'guide_skip')} onPress={guideNext} />
           </View>
         </Bubble>
