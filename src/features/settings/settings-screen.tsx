@@ -14,6 +14,8 @@ import { setSettings, useApp } from '@/store/app';
 import { space } from '@/theme/tokens';
 import type { WeekStart } from '@/utils/date';
 
+import { AccountSection } from './account-section';
+
 const WEEK_STARTS: WeekStart[] = [0, 1, 6];
 
 export function SettingsScreen() {
@@ -25,6 +27,7 @@ export function SettingsScreen() {
 
   return (
     <Screen title={t('settings')}>
+      <AccountSection />
       <Section title={t('appearance')}>
         <Card style={{ gap: space.lg }}>
           <Field label={t('language')}>

@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { View } from 'react-native';
 
+import { GrowBar } from '@/components/charts/grow-bar';
 import { Card, Section } from '@/components/ui/layout';
 import { Press } from '@/components/ui/press';
 import { Txt } from '@/components/ui/txt';
@@ -19,8 +20,8 @@ export function MonthComparison({ months }: { months: MonthTotals[] }) {
   const [picked, setPicked] = useState<string | null>(null);
   const focus = months.find((m) => m.month === picked) ?? months[months.length - 1];
   const max = Math.max(1, ...months.flatMap((m) => [m.incomeMinor, m.expenseMinor]));
-  const bar = (value: number, color: string) => (
-    <View style={{ width: 13, height: value ? Math.max(4, (value / max) * HEIGHT) : 0, backgroundColor: color, borderTopLeftRadius: 4, borderTopRightRadius: 4 }} />
+  const bar = (value: number, color: string, delay: number) => (
+    <GrowBar width={13} height={value ? Math.max(4, (value / max) * HEIGHT) : 0} color={color} delay={delay} />
   );
   const legend = (label: string, value: number, color: string) => (
     <View style={{ flex: 1, flexDirection: 'row', gap: space.sm }}>
@@ -40,7 +41,7 @@ export function MonthComparison({ months }: { months: MonthTotals[] }) {
           {legend(t('expense'), focus.expenseMinor, colors.accent)}
         </View>
         <View style={{ flexDirection: 'row' }}>
-          {months.map((m) => {
+          {months.map((m, i) => {
             const selected = m === focus;
             return (
               <Press
@@ -54,8 +55,8 @@ export function MonthComparison({ months }: { months: MonthTotals[] }) {
                 }}
                 style={{ flex: 1, gap: 6 }}>
                 <View style={{ height: HEIGHT, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'center', gap: 2, borderBottomWidth: 1, borderBottomColor: colors.rule, opacity: selected ? 1 : 0.45 }}>
-                  {bar(m.incomeMinor, colors.income)}
-                  {bar(m.expenseMinor, colors.accent)}
+                  {bar(m.incomeMinor, colors.income, i * 80)}
+                  {bar(m.expenseMinor, colors.accent, i * 80 + 60)}
                 </View>
                 <Txt variant="meta" align="center" tone={selected ? 'ink' : 'inkMuted'} allowFontScaling={false} numberOfLines={1} style={{ fontSize: 12 }}>{date(`${m.month}-01`, 'monthShort')}</Txt>
               </Press>

@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 import { FadeInUp, LinearTransition } from 'react-native-reanimated';
 
 import { LedgerPage } from '@/components/ledger-list';
+import { ChartScroll, InView } from '@/components/charts/play';
 import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Icon } from '@/components/ui/icon';
 import { Card, EmptyState, Section } from '@/components/ui/layout';
@@ -109,10 +110,10 @@ export function DashboardScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <CoverStatusBar />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ChartScroll showsVerticalScrollIndicator={false}>
         {/* Overscroll and the area behind the cover stay red. */}
         <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 600, backgroundColor: colors.cover }} />
-        <SpendingCover data={data} />
+        <InView><SpendingCover data={data} /></InView>
         <Reveal layout={LinearTransition.duration(220)} style={{ padding: GUTTER, paddingTop: space.xl, paddingBottom: space.xxxl, gap: space.xxl }}>
           <QuickAdd />
           <CashFlow data={data} />
@@ -128,15 +129,17 @@ export function DashboardScreen() {
           <WalletStrip />
           <Section title={t('budgets')} action={{ label: data.budgets.length ? t('see_all') : t('add_budget'), onPress: () => router.push('/budgets') }}>
             {categoryBudgets.length ? (
-              <Card style={{ gap: space.xl }}>
-                {categoryBudgets.map((b) => <BudgetRow key={b.id} budget={b} />)}
-              </Card>
+              <InView>
+                <Card style={{ gap: space.xl }}>
+                  {categoryBudgets.map((b) => <BudgetRow key={b.id} budget={b} />)}
+                </Card>
+              </InView>
             ) : data.budgets.length ? null : (
               <Txt tone="inkMuted">{t('budget_empty_hint')}</Txt>
             )}
           </Section>
         </Reveal>
-      </ScrollView>
+      </ChartScroll>
     </View>
   );
 }

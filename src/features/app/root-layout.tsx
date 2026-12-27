@@ -8,9 +8,10 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Modal, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FeedbackHost } from '@/components/ui/feedback';
@@ -19,10 +20,12 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useIsDark } from '@/hooks/use-theme';
 import { clearExports } from '@/services/backup/files';
 import { loadLock, useLock } from '@/services/lock';
+import { watchAccount } from '@/store/account';
 import { attachDatabase, loadLook, useApp } from '@/store/app';
 
 import { Problem } from './error-screens';
 import { LockScreen } from './lock-screen';
+import { OpeningCover } from './opening-cover';
 import { useAutoLock } from './use-auto-lock';
 
 void SplashScreen.preventAutoHideAsync();
@@ -38,6 +41,9 @@ export function RootLayout() {
   const colors = useColors();
   const dark = useIsDark();
   const { t } = useI18n();
+  const reduced = useReducedMotion();
+  const [opening, setOpening] = useState(!reduced);
+  const opened = useCallback(() => setOpening(false), []);
   useAutoLock();
 
   useEffect(() => {
@@ -54,10 +60,13 @@ export function RootLayout() {
     });
   }, [attempt, checked, db, locked]);
 
+  useEffect(() => (db ? watchAccount() : undefined), [db]);
+
   const settled = (fontsReady || !!fontError) && (failed || (checked && (locked || !!db)));
   useEffect(() => {
-    if (settled) SplashScreen.hide();
-  }, [settled]);
+    // The opening cover hides the splash screen itself, once it is drawn underneath.
+    if (settled && !opening) SplashScreen.hide();
+  }, [opening, settled]);
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(colors.page);
   }, [colors.page]);
@@ -106,6 +115,7 @@ export function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style={dark ? 'light' : 'dark'} />
         <View style={{ flex: 1, backgroundColor: colors.page }}>{content}</View>
+        {opening ? <OpeningCover onDone={opened} /> : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

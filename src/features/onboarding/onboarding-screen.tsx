@@ -6,6 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Button } from '@/components/ui/button';
 import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Chip, OptionRow } from '@/components/ui/fields';
+import { GoogleButton } from '@/components/ui/google-button';
 import { Icon } from '@/components/ui/icon';
 import { Press } from '@/components/ui/press';
 import { Reveal } from '@/components/ui/reveal';
@@ -14,8 +15,10 @@ import { PERSONAS, WALLET_PRESETS, type Persona } from '@/constants/presets';
 import { seed } from '@/database/seed';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
+import { accountError } from '@/features/settings/account-section';
 import type { Language } from '@/i18n';
 import { haptic } from '@/services/haptics';
+import { restoreCopy, signIn } from '@/store/account';
 import { mutate, setSettings, useApp } from '@/store/app';
 import { showToast } from '@/store/toast';
 import { fonts, GUTTER, radius, space } from '@/theme/tokens';
@@ -45,6 +48,28 @@ export function OnboardingScreen() {
       showToast(t('save_failed'), { tone: 'error' });
       setBusy(false);
     }
+  };
+
+  /** Returning users skip the setup: their own categories and wallets come back. */
+  const enterWithGoogle = async () => {
+    setBusy(true);
+    try {
+      const copy = await signIn();
+      if (copy) {
+        const { added } = await restoreCopy(copy);
+        await setSettings({ onboarded: true });
+        haptic.success();
+        showToast(t('restored', { n: added }));
+        return;
+      }
+      if (copy === null) {
+        showToast(t('signed_in'));
+        setStep(1);
+      }
+    } catch (error) {
+      showToast(t(accountError(error)), { tone: 'error' });
+    }
+    setBusy(false);
   };
 
   if (step === 0) {
@@ -77,9 +102,11 @@ export function OnboardingScreen() {
             );
           })}
         </View>
-        <Press onPress={() => setStep(1)} style={{ minHeight: 56, borderRadius: radius.md, backgroundColor: colors.marigold, alignItems: 'center', justifyContent: 'center' }}>
+        <Press disabled={busy} onPress={() => setStep(1)} style={{ minHeight: 56, borderRadius: radius.md, backgroundColor: colors.marigold, alignItems: 'center', justifyContent: 'center' }}>
           <Txt tone="onMarigold" style={{ fontFamily: fonts.bold, fontSize: 17 }}>{t('next')}</Txt>
         </Press>
+        <Txt variant="label" tone="onCoverMuted" align="center" style={{ marginTop: space.lg, marginBottom: space.sm }}>{t('used_before')}</Txt>
+        <GoogleButton label={t(busy ? 'working' : 'continue_google')} disabled={busy} onPress={() => void enterWithGoogle()} />
       </View>
     );
   }

@@ -1,11 +1,12 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withSpring } from 'react-native-reanimated';
 
 import { haptic } from '@/services/haptics';
 
 import { Press } from '../ui/press';
 import { Txt } from '../ui/txt';
+
+import { GrowBar } from './grow-bar';
 
 export interface Bar {
   key: string;
@@ -25,18 +26,6 @@ interface BarsProps {
   labelColor: string;
   selected?: string | null;
   onSelect?: (key: string) => void;
-}
-
-function Column({ ratio, index, color, max }: { ratio: number; index: number; color: string; max: number }) {
-  const reduced = useReducedMotion();
-  const h = useSharedValue(0);
-  // A real amount always shows at least a sliver; an empty day shows nothing.
-  const target = ratio > 0 ? Math.max(4, ratio * max) : 0;
-  useEffect(() => {
-    h.set(reduced ? target : withDelay(Math.min(index * 12, 200), withSpring(target, { damping: 22, stiffness: 190, overshootClamping: true })));
-  }, [h, index, reduced, target]);
-  const style = useAnimatedStyle(() => ({ height: Math.max(0, h.get()) }));
-  return <Animated.View style={[{ backgroundColor: color, borderTopLeftRadius: 4, borderTopRightRadius: 4, alignSelf: 'stretch' }, style]} />;
 }
 
 /** Vertical bars from a zero baseline. Every column is a full-height tap target. */
@@ -62,9 +51,13 @@ export function Bars({ bars, height, color, selectedColor, baseline, labelColor,
                   onSelect?.(bar.key);
                 }}
                 style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center', opacity: 1 }}>
-                <View style={{ width: barWidth }}>
-                  <Column ratio={bar.value / max} index={index} max={height - 2} color={bar.key === selected ? selectedColor : color} />
-                </View>
+                {/* A real amount always shows at least a sliver; an empty day shows nothing. */}
+                <GrowBar
+                  width={barWidth}
+                  height={bar.value > 0 ? Math.max(4, (bar.value / max) * (height - 2)) : 0}
+                  delay={(index / bars.length) * 420}
+                  color={bar.key === selected ? selectedColor : color}
+                />
               </Press>
             ))
           : null}

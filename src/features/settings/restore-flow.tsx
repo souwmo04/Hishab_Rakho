@@ -27,7 +27,7 @@ const KNOWN: MessageKey[] = ['wrong_password', 'backup_invalid', 'backup_newer']
 export const backupError = (error: unknown): MessageKey => KNOWN.find((k) => error instanceof Error && error.message === k) ?? 'backup_invalid';
 
 /** Password, then a dry run showing exactly what would change, then the merge itself. */
-export function RestoreFlow({ backup, onDone }: { backup: FoundBackup; onDone: () => void }) {
+export function RestoreFlow({ backup, onDone, onAccepted }: { backup: FoundBackup; onDone: () => void; /** Every record the user wants from the backup is now on this phone. */ onAccepted?: () => void }) {
   const { t, num, date } = useI18n();
   const [password, setPassword] = useState('');
   const [error, setError] = useState<MessageKey | null>(null);
@@ -58,6 +58,7 @@ export function RestoreFlow({ backup, onDone }: { backup: FoundBackup; onDone: (
         await logBackup(db, newId(), 'restore', backup.source, n);
       });
       haptic.success();
+      onAccepted?.();
       onDone();
       showToast(t('restored', { n }));
     } catch {
@@ -104,7 +105,11 @@ export function RestoreFlow({ backup, onDone }: { backup: FoundBackup; onDone: (
         </Field>
       ) : null}
       {nothing ? <Txt tone="inkMuted">{t('restore_nothing')}</Txt> : null}
-      <Button label={t(nothing ? 'done' : busy ? 'working' : 'restore_now')} disabled={busy} onPress={() => (nothing ? onDone() : void restore())} />
+      <Button label={t(nothing ? 'done' : busy ? 'working' : 'restore_now')} disabled={busy} onPress={() => {
+        if (!nothing) return void restore();
+        onAccepted?.();
+        onDone();
+      }} />
     </>
   );
 }

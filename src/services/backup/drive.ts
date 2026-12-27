@@ -1,67 +1,100 @@
-import { GoogleSignin, isSuccessResponse } from '@react-native-google-signin/google-signin';
-import Constants from 'expo-constants';
+import { GoogleSignin, isErrorWithCode, isSuccessResponse, statusCodes } from '@react-native-google-signin/google-signin';
+
+import type { CloudStore } from './sync';
 
 /**
- * Optional Google Drive storage. Off until a Google Cloud OAuth client exists for this app's
- * package name and signing certificate; see docs/GOOGLE_DRIVE.md. The file lives in Drive's
- * hidden app-data folder, so the app can reach nothing else in the user's Drive.
+ * Signs in with Google and stores backups in the user's own Drive, in the hidden app-data folder:
+ * this app can reach nothing else there, and no server of ours is involved.
+ * Google recognises the app by package name and signing certificate; see docs/GOOGLE_SIGN_IN.md.
  */
-export const driveEnabled = Constants.expoConfig?.extra?.googleDriveBackup === true;
-
 const SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const NAME = 'hishab-rakho-backup.json';
 const API = 'https://www.googleapis.com';
+const KEEP = 5;
+const TIMEOUT_MS = 60_000;
 let configured = false;
 
-/** Returns null when the user closes the Google dialog. */
-async function accessToken(): Promise<string | null> {
-  if (!configured) {
-    GoogleSignin.configure({ scopes: [SCOPE] });
-    configured = true;
-  }
-  await GoogleSignin.hasPlayServices();
-  if (!GoogleSignin.getCurrentUser()) {
+function configure() {
+  if (!configured) GoogleSignin.configure({ scopes: [SCOPE] });
+  configured = true;
+}
+
+/** Returns the account's email, or null when the user closes the dialog. */
+export async function signInWithGoogle(): Promise<string | null> {
+  configure();
+  try {
+    await GoogleSignin.hasPlayServices({ showPlayServicesUpdateDialog: true });
     const response = await GoogleSignin.signIn();
-    if (!isSuccessResponse(response)) return null;
+    return isSuccessResponse(response) ? response.data.user.email : null;
+  } catch (error) {
+    const code = isErrorWithCode(error) ? error.code : '';
+    if (code === statusCodes.SIGN_IN_CANCELLED || code === statusCodes.IN_PROGRESS) return null;
+    // 10 is DEVELOPER_ERROR: Google does not know this package name and certificate yet.
+    if (code === '10' || code === 'DEVELOPER_ERROR') throw new Error('sign_in_not_ready');
+    throw new Error('cloud_unreachable');
   }
+}
+
+export async function signOutOfGoogle(): Promise<void> {
+  configure();
+  await GoogleSignin.signOut();
+}
+
+async function accessToken(): Promise<string> {
+  configure();
+  if (!GoogleSignin.getCurrentUser() && (await GoogleSignin.signInSilently()).type !== 'success') throw new Error('signed_out');
   return (await GoogleSignin.getTokens()).accessToken;
 }
 
-async function request(token: string, url: string, init: RequestInit = {}): Promise<Response> {
-  const response = await fetch(url, { ...init, headers: { ...init.headers, Authorization: `Bearer ${token}` } });
-  if (!response.ok) throw new Error(`drive_${response.status}`);
-  return response;
+async function request(url: string, init: RequestInit = {}, retry = true): Promise<Response> {
+  const token = await accessToken();
+  const abort = new AbortController();
+  const timer = setTimeout(() => abort.abort(), TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { ...init, signal: abort.signal, headers: { ...init.headers, Authorization: `Bearer ${token}` } });
+    if (response.status === 401 && retry) {
+      await GoogleSignin.clearCachedAccessToken(token);
+      return await request(url, init, false);
+    }
+    if (!response.ok) throw new Error(response.status === 401 ? 'signed_out' : `drive_${response.status}`);
+    return response;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
-async function listFiles(token: string): Promise<{ id: string }[]> {
-  const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name = '${NAME}'`, orderBy: 'createdTime desc', fields: 'files(id)' });
-  const { files } = (await (await request(token, `${API}/drive/v3/files?${query.toString()}`)).json()) as { files: { id: string }[] };
+interface DriveFile {
+  id: string;
+  appProperties?: { device?: string };
+}
+
+async function list(): Promise<DriveFile[]> {
+  const query = new URLSearchParams({ spaces: 'appDataFolder', q: `name = '${NAME}' and trashed = false`, orderBy: 'createdTime desc', fields: 'files(id,appProperties)' });
+  const { files } = (await (await request(`${API}/drive/v3/files?${query.toString()}`)).json()) as { files: DriveFile[] };
   return files;
 }
 
-/**
- * Uploads a new file first and removes older ones only after it has fully arrived, so an
- * interrupted upload always leaves the previous backup in place. The last three are kept.
- */
-export async function uploadToDrive(content: string): Promise<boolean> {
-  const token = await accessToken();
-  if (!token) return false;
-  const boundary = `hishab${Date.now()}`;
-  const body = [
-    `--${boundary}`, 'Content-Type: application/json; charset=UTF-8', '', JSON.stringify({ name: NAME, parents: ['appDataFolder'] }),
-    `--${boundary}`, 'Content-Type: application/json; charset=UTF-8', '', content, `--${boundary}--`, '',
-  ].join('\r\n');
-  await request(token, `${API}/upload/drive/v3/files?uploadType=multipart`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body });
-  for (const file of (await listFiles(token)).slice(3)) await request(token, `${API}/drive/v3/files/${file.id}`, { method: 'DELETE' });
-  return true;
-}
-
-/** `undefined`: the user cancelled. `null`: nothing is stored in this account. */
-export async function downloadFromDrive(): Promise<string | null | undefined> {
-  const token = await accessToken();
-  if (!token) return undefined;
-  const [latest] = await listFiles(token);
-  return latest ? (await request(token, `${API}/drive/v3/files/${latest.id}?alt=media`)).text() : null;
-}
-
-export const signOutOfDrive = () => GoogleSignin.signOut();
+export const googleDrive: CloudStore = {
+  latest: async () => {
+    const [file] = await list();
+    return file ? { id: file.id, device: file.appProperties?.device ?? null } : null;
+  },
+  read: async (id) => (await request(`${API}/drive/v3/files/${id}?alt=media`)).text(),
+  save: async (content, device) => {
+    const boundary = `hishab${Date.now()}`;
+    const type = 'Content-Type: application/json; charset=UTF-8';
+    const meta = JSON.stringify({ name: NAME, parents: ['appDataFolder'], appProperties: { device } });
+    const body = [`--${boundary}`, type, '', meta, `--${boundary}`, type, '', content, `--${boundary}--`, ''].join('\r\n');
+    const response = await request(`${API}/upload/drive/v3/files?uploadType=multipart&fields=id`, {
+      method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${boundary}` }, body,
+    });
+    const { id } = (await response.json()) as { id: string };
+    // Older copies go only after the new one has fully arrived.
+    try {
+      for (const old of (await list()).slice(KEEP)) await request(`${API}/drive/v3/files/${old.id}`, { method: 'DELETE' });
+    } catch {
+      // An extra old copy does no harm; the next save tries again.
+    }
+    return id;
+  },
+};

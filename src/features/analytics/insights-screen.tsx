@@ -1,7 +1,8 @@
 import { useState } from 'react';
-import { ScrollView, View } from 'react-native';
+import { View } from 'react-native';
 
 import { Bars } from '@/components/charts/bars';
+import { ChartScroll, InView } from '@/components/charts/play';
 import { RangeSheet } from '@/components/pickers';
 import { IconButton } from '@/components/ui/button';
 import { CoverStatusBar } from '@/components/ui/cover-status-bar';
@@ -95,7 +96,7 @@ export function InsightsScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <CoverStatusBar />
-      <ScrollView showsVerticalScrollIndicator={false}>
+      <ChartScroll showsVerticalScrollIndicator={false}>
         <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 600, backgroundColor: colors.cover }} />
         <Cover style={{ gap: space.xs }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
@@ -127,35 +128,37 @@ export function InsightsScreen() {
           {data && spent === 0 ? <EmptyState icon="chart" title={t('insights_empty')} body={t('insights_empty_hint')} /> : null}
           {data && spent > 0 ? (
             <>
-              <Section title={t(byMonth ? 'by_month' : 'by_day')}>
-                <Card style={{ gap: space.md }}>
-                  <Txt variant="label" tone={shown ? 'ink' : 'inkMuted'}>
-                    {shown ? `${barName(shown.key)}: ${money(shown.value)}` : t('highest', { date: barName(peak.key), amount: money(peak.value) })}
-                  </Txt>
-                  <Bars
-                    key={`${range.from}${range.to}`}
-                    height={132}
-                    color={colors.margin}
-                    selectedColor={colors.accent}
-                    baseline={colors.rule}
-                    labelColor={colors.inkMuted}
-                    selected={pickedBar ?? peak.key}
-                    onSelect={(key) => setPickedBar(key === pickedBar ? null : key)}
-                    bars={bars.map((b, i) => ({
-                      ...b,
-                      label: i % labelEvery ? '' : byMonth ? date(`${b.key}-01`, 'monthShort') : period === 'week' ? date(b.key, 'weekday') : date(b.key, 'day'),
-                      spoken: `${barName(b.key)}, ${money(b.value)}`,
-                    }))}
-                  />
-                </Card>
-              </Section>
-              <CategoryBreakdown totals={data.categories} />
+              <InView>
+                <Section title={t(byMonth ? 'by_month' : 'by_day')}>
+                  <Card style={{ gap: space.md }}>
+                    <Txt variant="label" tone={shown ? 'ink' : 'inkMuted'}>
+                      {shown ? `${barName(shown.key)}: ${money(shown.value)}` : t('highest', { date: barName(peak.key), amount: money(peak.value) })}
+                    </Txt>
+                    <Bars
+                      key={`${range.from}${range.to}`}
+                      height={132}
+                      color={colors.margin}
+                      selectedColor={colors.accent}
+                      baseline={colors.rule}
+                      labelColor={colors.inkMuted}
+                      selected={pickedBar ?? peak.key}
+                      onSelect={(key) => setPickedBar(key === pickedBar ? null : key)}
+                      bars={bars.map((b, i) => ({
+                        ...b,
+                        label: i % labelEvery ? '' : byMonth ? date(`${b.key}-01`, 'monthShort') : period === 'week' ? date(b.key, 'weekday') : date(b.key, 'day'),
+                        spoken: `${barName(b.key)}, ${money(b.value)}`,
+                      }))}
+                    />
+                  </Card>
+                </Section>
+              </InView>
+              <InView key={`share:${data.range.from}${data.range.to}`}><CategoryBreakdown totals={data.categories} /></InView>
             </>
           ) : null}
-          {data?.months.some((m) => m.expenseMinor || m.incomeMinor) ? <MonthComparison months={data.months} /> : null}
+          {data?.months.some((m) => m.expenseMinor || m.incomeMinor) ? <InView><MonthComparison months={data.months} /></InView> : null}
           <DayExplorer key={today} today={today} />
         </View>
-      </ScrollView>
+      </ChartScroll>
       <RangeSheet
         open={choosing}
         onClose={() => setChoosing(false)}
