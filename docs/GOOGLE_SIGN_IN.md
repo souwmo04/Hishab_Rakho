@@ -9,7 +9,11 @@ The app is ready for sign-in, but Google only accepts it once the app's owner re
 5. In **Clients**, create a client of type **Android**:
    - Package name: `com.hishabrakho.app`
    - SHA-1: `20:4C:00:E0:6E:69:5B:7A:DE:94:08:47:BC:CF:7F:82:EE:E7:7F:4A`
-6. In **Audience**, press **Publish app**. Do not skip this: while a project is in "Testing", only listed test users can sign in, and [access ends after 7 days](https://developers.google.com/identity/protocols/oauth2).
+6. In **Branding**, fill in these links and save. The publish button stays grey without them:
+   - Home page: `https://github.com/souwmo04/Hishab_Rakho`
+   - Privacy policy: `https://github.com/souwmo04/Hishab_Rakho/blob/main/docs/PRIVACY.md`
+   - Authorized domain: `github.com`
+7. In **Audience**, press **Publish app**. Do not skip this: while a project is in "Testing", only listed test users can sign in, and [access ends after 7 days](https://developers.google.com/identity/protocols/oauth2).
 
 Wait a few minutes, then use **Continue with Google** in the app.
 
