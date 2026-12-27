@@ -31,13 +31,13 @@ export interface PushResult {
  * Saves the records to the account if they changed. It refuses while the account holds a copy this
  * phone has not taken in: otherwise a freshly installed, empty app would replace years of records.
  */
-export async function pushToAccount(db: Db, cloud: CloudStore, state: AccountState, crypto: BackupCrypto, now = Date.now()): Promise<PushResult> {
+export async function pushToAccount(db: Db, cloud: CloudStore, state: AccountState, crypto: BackupCrypto, now = Date.now(), name = ''): Promise<PushResult> {
   const snapshot = await takeSnapshot(db);
-  const hash = await crypto.sha256Hex(JSON.stringify(snapshot));
+  const hash = await crypto.sha256Hex(JSON.stringify(snapshot) + name);
   const latest = await cloud.latest();
   if (latest && latest.device !== state.device && latest.id !== state.seen) return { result: 'other_copy', state };
   if (latest && hash === state.hash) return { result: 'same', state };
   if (countRecords(snapshot) === 0) return { result: 'same', state };
-  const id = await cloud.save(await sealBackup(snapshot, null, crypto, now), state.device);
+  const id = await cloud.save(await sealBackup(snapshot, null, crypto, now, name), state.device);
   return { result: 'saved', state: { ...state, seen: id, hash, savedAt: now } };
 }

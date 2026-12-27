@@ -1,4 +1,5 @@
 import { countRecords, parseSnapshot, type Snapshot } from '@/database/backup';
+import { cleanName } from '@/utils/name';
 
 export const BACKUP_VERSION = 1;
 const FORMAT = 'hishab-rakho-backup';
@@ -23,11 +24,13 @@ interface Envelope {
   encryption: { cipher: 'aes-256-gcm'; kdf: 'pbkdf2-sha256'; iterations: number; salt: string } | null;
   checksum: string;
   data: string;
+  /** What the user is called. Only in account copies, which nobody else can open. */
+  name?: string;
 }
 
-export type BackupInfo = Pick<Envelope, 'createdAt' | 'records'> & { encrypted: boolean };
+export type BackupInfo = Pick<Envelope, 'createdAt' | 'records'> & { encrypted: boolean; name: string };
 
-export async function sealBackup(snapshot: Snapshot, password: string | null, crypto: BackupCrypto, now = Date.now()): Promise<string> {
+export async function sealBackup(snapshot: Snapshot, password: string | null, crypto: BackupCrypto, now = Date.now(), name = ''): Promise<string> {
   const plain = JSON.stringify(snapshot);
   let encryption: Envelope['encryption'] = null;
   let data = plain;
@@ -38,6 +41,7 @@ export async function sealBackup(snapshot: Snapshot, password: string | null, cr
   }
   const envelope: Envelope = {
     format: FORMAT, version: BACKUP_VERSION, createdAt: now, records: countRecords(snapshot), encryption, checksum: await crypto.sha256Hex(data), data,
+    ...(name ? { name } : null),
   };
   return JSON.stringify(envelope);
 }
@@ -62,7 +66,7 @@ function readEnvelope(text: string): Envelope {
 export async function inspectBackup(text: string, crypto: BackupCrypto): Promise<BackupInfo> {
   const e = readEnvelope(text);
   if ((await crypto.sha256Hex(e.data)) !== e.checksum) throw new Error('backup_invalid');
-  return { createdAt: e.createdAt, records: e.records, encrypted: e.encryption !== null };
+  return { createdAt: e.createdAt, records: e.records, encrypted: e.encryption !== null, name: typeof e.name === 'string' ? cleanName(e.name) : '' };
 }
 
 export async function openBackup(text: string, password: string | null, crypto: BackupCrypto): Promise<Snapshot> {
