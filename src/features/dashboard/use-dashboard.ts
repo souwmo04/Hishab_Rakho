@@ -3,6 +3,7 @@ import { useQuery } from '@/hooks/use-query';
 import { useToday } from '@/hooks/use-today';
 import { useApp } from '@/store/app';
 import { eachDay, monthRange, weekRange } from '@/utils/date';
+import { wholeTaka } from '@/utils/money';
 
 export type HomePeriod = 'day' | 'week' | 'month';
 
@@ -32,7 +33,7 @@ export function useDashboard() {
       todayMinor: daily.get(today) ?? 0,
       weekMinor: sum(weekDays),
       monthMinor: sum(monthDays),
-      averageMinor: Math.round(sum(monthDays.filter((d) => d.date <= today)) / Number(today.slice(8))),
+      averageMinor: wholeTaka(sum(monthDays.filter((d) => d.date <= today)) / Number(today.slice(8))),
       monthTotals,
       balance,
       budgets,

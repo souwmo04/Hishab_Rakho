@@ -25,7 +25,7 @@ interface CalendarProps {
 }
 
 export function Calendar({ from, to = from, onPick, today, values, onMonthChange }: CalendarProps) {
-  const { date, num, compact, plainMoney, t, weekdaysShort } = useI18n();
+  const { date, num, compact, money, t, weekdaysShort } = useI18n();
   const colors = useColors();
   const weekStart = useApp((s) => s.settings.weekStart);
   const [month, setMonth] = useState(() => monthRange(from ?? today).from);
@@ -65,15 +65,15 @@ export function Calendar({ from, to = from, onPick, today, values, onMonthChange
               <Press
                 key={day}
                 shrink={0.92}
-                accessibilityLabel={`${date(day, 'full')}${value ? `, ${plainMoney(value)}` : ''}`}
+                accessibilityLabel={`${date(day, 'full')}${value ? `, ${money(value)}` : ''}`}
                 accessibilityState={{ selected }}
                 onPress={() => {
                   haptic.tap();
                   onPick(day);
                 }}
-                style={{ flex: 1, height: 46, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: day === today ? 1.5 : 0, borderColor: colors.accent, backgroundColor: selected ? colors.ink : values ? colors.sunken : 'transparent' }}>
+                style={{ flex: 1, height: 46, borderRadius: radius.sm, alignItems: 'center', justifyContent: 'center', overflow: 'hidden', borderWidth: 1.5, borderColor: day === today ? colors.accent : 'transparent', backgroundColor: selected ? colors.ink : values ? colors.sunken : 'transparent' }}>
                 {value && !selected ? (
-                  <View style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: colors.cover, opacity: 0.1 + 0.32 * (value / max) }} />
+                  <View style={{ position: 'absolute', top: -1.5, left: -1.5, right: -1.5, bottom: -1.5, backgroundColor: colors.cover, opacity: 0.1 + 0.32 * (value / max) }} />
                 ) : null}
                 <Txt variant="label" tone={selected ? 'sheet' : 'ink'} maxFontSizeMultiplier={1.1}>{num(date(day, 'day'))}</Txt>
                 {value ? (

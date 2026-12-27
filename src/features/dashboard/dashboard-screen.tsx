@@ -1,12 +1,13 @@
 import { useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { ScrollView, View } from 'react-native';
-import Animated, { FadeInUp, LinearTransition } from 'react-native-reanimated';
+import { FadeInUp, LinearTransition } from 'react-native-reanimated';
 
 import { LedgerPage } from '@/components/ledger-list';
+import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Icon } from '@/components/ui/icon';
 import { Card, EmptyState, Section } from '@/components/ui/layout';
 import { Press } from '@/components/ui/press';
+import { Reveal } from '@/components/ui/reveal';
 import { Txt } from '@/components/ui/txt';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useI18n } from '@/hooks/use-i18n';
@@ -107,19 +108,19 @@ export function DashboardScreen() {
   const categoryBudgets = data.budgets.filter((b) => b.categoryId !== null).slice(0, 3);
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <StatusBar style="light" />
+      <CoverStatusBar />
       <ScrollView showsVerticalScrollIndicator={false}>
         {/* Overscroll and the area behind the cover stay red. */}
         <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 600, backgroundColor: colors.cover }} />
         <SpendingCover data={data} />
-        <Animated.View layout={LinearTransition.duration(220)} style={{ padding: GUTTER, paddingTop: space.xl, paddingBottom: space.xxxl, gap: space.xxl }}>
+        <Reveal layout={LinearTransition.duration(220)} style={{ padding: GUTTER, paddingTop: space.xl, paddingBottom: space.xxxl, gap: space.xxl }}>
           <QuickAdd />
           <CashFlow data={data} />
           <Section title={t('recent')} action={data.recent.length ? { label: t('see_all'), onPress: () => router.navigate('/activity') } : undefined}>
             {data.recent.length ? (
-              <Animated.View key={data.recent[0].id} entering={FadeInUp.duration(220)}>
+              <Reveal key={data.recent[0].id} entering={FadeInUp.duration(220)}>
                 <LedgerPage items={data.recent} showDate />
-              </Animated.View>
+              </Reveal>
             ) : (
               <EmptyState icon="activity" title={t('home_empty')} body={t('home_empty_hint')} />
             )}
@@ -134,7 +135,7 @@ export function DashboardScreen() {
               <Txt tone="inkMuted">{t('budget_empty_hint')}</Txt>
             )}
           </Section>
-        </Animated.View>
+        </Reveal>
       </ScrollView>
     </View>
   );

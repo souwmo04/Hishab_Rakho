@@ -68,7 +68,7 @@ export function SpendingCover({ data }: { data: Dashboard }) {
         baseline="rgba(255,255,255,0.3)"
         labelColor={colors.onCoverMuted}
         selected={picked ?? (period === 'day' ? data.today : null)}
-        onSelect={(key) => setPicked(key === picked ? null : key)}
+        onSelect={(key) => setPicked(key === picked || key > data.today ? null : key)}
         bars={days.map((d, i) => ({
           key: d.date,
           value: hideAmounts ? 0 : d.total,

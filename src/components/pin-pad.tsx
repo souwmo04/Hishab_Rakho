@@ -22,7 +22,7 @@ export function PinPad({ title, message, pin, onKey, shake }: { title: string; m
     <View style={{ flex: 1, justifyContent: 'space-between' }}>
       <View style={{ gap: space.sm, paddingTop: space.xxl }}>
         <Txt variant="title" accessibilityRole="header">{title}</Txt>
-        <Txt tone={message ? 'danger' : 'inkMuted'} accessibilityLiveRegion="polite" style={{ minHeight: 24 }}>{message ?? ''}</Txt>
+        <Txt tone={message ? 'danger' : 'inkMuted'} accessibilityLiveRegion="polite" style={{ minHeight: 30 }}>{message ?? ''}</Txt>
         <Animated.View accessible accessibilityLabel={`${pin.length}/${PIN_LENGTH}`} style={[{ flexDirection: 'row', gap: space.md, marginTop: space.lg }, style]}>
           {Array.from({ length: PIN_LENGTH }, (_, i) => (
             <View key={i} style={{ width: 34, height: 8, borderRadius: 4, backgroundColor: i < pin.length ? colors.accent : colors.stitchOff }} />

@@ -1,10 +1,10 @@
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Bars } from '@/components/charts/bars';
 import { RangeSheet } from '@/components/pickers';
 import { IconButton } from '@/components/ui/button';
+import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Card, Cover, EmptyState, Section } from '@/components/ui/layout';
 import { RollingAmount } from '@/components/ui/rolling-amount';
 import { Segmented } from '@/components/ui/segmented';
@@ -17,7 +17,7 @@ import { useToday } from '@/hooks/use-today';
 import { useApp } from '@/store/app';
 import { GUTTER, space } from '@/theme/tokens';
 import { addMonths, daysBetween, eachDay, monthRange, type DateRange } from '@/utils/date';
-import { formatMoney } from '@/utils/money';
+import { formatMoney, wholeTaka } from '@/utils/money';
 
 import { CategoryBreakdown } from './category-breakdown';
 import { DayExplorer } from './day-explorer';
@@ -83,7 +83,7 @@ export function InsightsScreen() {
     period === 'month' ? date(range.from, 'month') : period === 'year' ? num(range.from.slice(0, 4)) : `${date(range.from)} – ${date(range.to)}`;
   const spent = data?.sum.expenseMinor ?? 0;
   const change = data ? percentChange(spent, data.before.expenseMinor) : null;
-  const average = Math.round(spent / Math.max(1, elapsedDays(range, today)));
+  const average = wholeTaka(spent / Math.max(1, elapsedDays(range, today)));
   const bars = data?.bars ?? [];
   const barName = (key: string) => (key.length === 7 ? date(`${key}-01`, 'month') : relativeDate(key));
   const peak = bars.reduce((a, b) => (b.value > a.value ? b : a), { key: '', value: 0 });
@@ -92,7 +92,7 @@ export function InsightsScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <StatusBar style="light" />
+      <CoverStatusBar />
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 600, backgroundColor: colors.cover }} />
         <Cover style={{ gap: space.xs }}>
@@ -109,8 +109,10 @@ export function InsightsScreen() {
               </>
             )}
           </View>
-          <RollingAmount size={58} text={hideAmounts ? '৳••••' : formatMoney(spent)} spoken={`${t('total_spent')}: ${money(spent)}`} color={colors.onCover} digits={digits} />
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg }}>
+          <View style={{ opacity: data ? 1 : 0 }}>
+            <RollingAmount size={58} text={hideAmounts ? '৳••••' : formatMoney(spent)} spoken={`${t('total_spent')}: ${money(spent)}`} color={colors.onCover} digits={digits} />
+          </View>
+          <View style={{ opacity: data ? 1 : 0, flexDirection: 'row', flexWrap: 'wrap', columnGap: space.lg }}>
             <Txt variant="label" tone="onCover">{t('per_day', { amount: money(average) })}</Txt>
             {change === null ? null : (
               <Txt variant="label" tone="onCoverMuted">{change === 0 ? t('same_as_before') : t(change > 0 ? 'more_than_before' : 'less_than_before', { percent: Math.abs(change) })}</Txt>

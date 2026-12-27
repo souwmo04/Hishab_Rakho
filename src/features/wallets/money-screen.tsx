@@ -1,9 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import { Button } from '@/components/ui/button';
+import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Icon } from '@/components/ui/icon';
 import { Cover, Rule } from '@/components/ui/layout';
 import { Press } from '@/components/ui/press';
@@ -28,6 +28,7 @@ function WalletRow({ wallet, last }: { wallet: WalletWithBalance; last: boolean 
   const colors = useColors();
   const hue = useHue();
   const router = useRouter();
+  const type = t(`type_${wallet.type}`);
   const owedOnCard = wallet.type === 'card' && wallet.balanceMinor < 0;
   return (
     <>
@@ -35,7 +36,7 @@ function WalletRow({ wallet, last }: { wallet: WalletWithBalance; last: boolean 
         <Icon name={wallet.icon} size={24} color={hue(wallet.color)} />
         <View style={{ flex: 1 }}>
           <Txt numberOfLines={1}>{walletName(wallet)}</Txt>
-          <Txt variant="meta" tone="inkMuted">{t(`type_${wallet.type}`)}</Txt>
+          {type === walletName(wallet) ? null : <Txt variant="meta" tone="inkMuted">{type}</Txt>}
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Txt variant="amount" tabular tone={wallet.balanceMinor < 0 && !owedOnCard ? 'danger' : 'ink'}>{money(owedOnCard ? -wallet.balanceMinor : wallet.balanceMinor)}</Txt>
@@ -92,7 +93,7 @@ export function MoneyScreen() {
   const amount = tab === 'wallets' ? wallets.reduce((n, w) => n + w.balanceMinor, 0) : ((tab === 'lent' ? dues?.lentMinor : dues?.borrowedMinor) ?? 0);
   return (
     <View style={{ flex: 1, backgroundColor: colors.page }}>
-      <StatusBar style="light" />
+      <CoverStatusBar />
       <Cover>
         <Txt variant="heading" tone="onCoverMuted">{heading}</Txt>
         <RollingAmount size={54} text={hideAmounts ? '৳••••' : formatMoney(amount)} spoken={`${heading}: ${money(amount)}`} color={colors.onCover} digits={digits} />

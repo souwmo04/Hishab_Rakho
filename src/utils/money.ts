@@ -86,3 +86,6 @@ export function pressKey(current: string, key: string): string {
   const next = current === '0' ? key.replace(/^0+/, '') || '0' : current + key;
   return parseMoney(next) === null ? current : next;
 }
+
+/** Rounds to whole taka, for averages, where poisha would only suggest a precision that is not there. */
+export const wholeTaka = (minor: number): number => Math.round(minor / 100) * 100;

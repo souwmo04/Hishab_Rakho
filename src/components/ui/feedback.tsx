@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeInDown, FadeOutDown } from 'react-native-reanimated';
+import { FadeInDown, FadeOutDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useI18n } from '@/hooks/use-i18n';
@@ -11,6 +11,7 @@ import { GUTTER, radius, space } from '@/theme/tokens';
 import { Button } from './button';
 import { Icon } from './icon';
 import { Press } from './press';
+import { Reveal } from './reveal';
 import { Sheet } from './sheet';
 import { Txt } from './txt';
 
@@ -26,7 +27,7 @@ function Toast() {
   if (!toast) return null;
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: GUTTER, right: GUTTER, bottom: insets.bottom + 84 }}>
-      <Animated.View
+      <Reveal
         key={toast.id}
         entering={FadeInDown.duration(220)}
         exiting={FadeOutDown.duration(160)}
@@ -44,7 +45,7 @@ function Toast() {
             <Txt variant="label" style={{ color: colors.marigold }}>{toast.action.label}</Txt>
           </Press>
         ) : null}
-      </Animated.View>
+      </Reveal>
     </View>
   );
 }

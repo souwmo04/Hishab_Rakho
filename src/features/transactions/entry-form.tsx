@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, useWindowDimensions, View } from 'react-native';
-import Animated, { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { FadeIn, FadeOut, LinearTransition } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Keypad } from '@/components/keypad';
@@ -10,6 +10,7 @@ import { Button, IconButton } from '@/components/ui/button';
 import { Chip, Field, Input } from '@/components/ui/fields';
 import { Icon } from '@/components/ui/icon';
 import { Press } from '@/components/ui/press';
+import { Reveal } from '@/components/ui/reveal';
 import { Segmented } from '@/components/ui/segmented';
 import { Sheet } from '@/components/ui/sheet';
 import { Txt } from '@/components/ui/txt';
@@ -156,7 +157,7 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
         <AmountDisplay text={text} suggested={suggested} label={`${t('amount')}: ${plainMoney(amount)}`} tone={mode === 'income' ? 'income' : 'ink'} />
       </View>
 
-      <Animated.View key={mode} entering={FadeIn.duration(180)} exiting={FadeOut.duration(80)} layout={LinearTransition} style={{ marginBottom: space.md }}>
+      <Reveal key={mode} entering={FadeIn.duration(180)} exiting={FadeOut.duration(80)} layout={LinearTransition} style={{ marginBottom: space.md }}>
         {mode === 'transfer' ? (
           <View style={{ paddingHorizontal: GUTTER, gap: space.sm }}>
             {canTransfer || transfer ? null : <Txt tone="inkMuted">{t('need_two_wallets')}</Txt>}
@@ -179,7 +180,7 @@ export function EntryForm({ transaction, transfer, recentCategoryIds, initialCat
             <Chip icon="add" label={t('new_category')} onPress={() => router.push({ pathname: '/category-form', params: { kind: mode } })} />
           </ScrollView>
         )}
-      </Animated.View>
+      </Reveal>
 
       <View style={{ paddingHorizontal: GUTTER, gap: space.md }}>
         <View style={{ flexDirection: 'row', gap: space.sm }}>

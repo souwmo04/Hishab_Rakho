@@ -33,7 +33,7 @@ export function Button({ label, onPress, kind = 'primary', icon, disabled, style
         style,
       ]}>
       {icon ? <Icon name={icon} size={20} color={colors[look.fg]} /> : null}
-      <Txt variant="body" tone={look.fg} numberOfLines={1} style={{ fontFamily: 'AnekBangla_600SemiBold', flexShrink: 1 }}>
+      <Txt variant="body" tone={look.fg} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.75} style={{ fontFamily: 'AnekBangla_600SemiBold', flexShrink: 1 }}>
         {label}
       </Txt>
     </Press>

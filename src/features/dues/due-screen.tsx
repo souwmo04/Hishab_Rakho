@@ -1,10 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
+import { FadeInDown, FadeOut, LinearTransition } from 'react-native-reanimated';
 
 import { Button, IconButton } from '@/components/ui/button';
 import { Card, Screen, Section } from '@/components/ui/layout';
+import { Reveal } from '@/components/ui/reveal';
 import { Sheet } from '@/components/ui/sheet';
 import { Stitches } from '@/components/ui/stitches';
 import { Txt } from '@/components/ui/txt';
@@ -94,14 +95,14 @@ export function DueScreen() {
         <Section title={t('repayments')}>
           {repayments.length === 0 ? <Txt tone="inkMuted">{t('no_repayments')}</Txt> : null}
           {repayments.map((r) => (
-            <Animated.View key={r.id} entering={FadeInDown.duration(220)} exiting={FadeOut.duration(140)} layout={LinearTransition.duration(200)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
+            <Reveal key={r.id} entering={FadeInDown.duration(220)} exiting={FadeOut.duration(140)} layout={LinearTransition.duration(200)} style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
               <View style={{ width: 5, height: 28, borderRadius: 3, backgroundColor: colors.income }} />
               <View style={{ flex: 1 }}>
                 <Txt variant="amount" tabular>{money(r.amountMinor)}</Txt>
                 <Txt variant="meta" tone="inkMuted">{[date(r.localDate, 'full'), walletName(walletById.get(r.walletId ?? ''))].filter(Boolean).join(' · ')}</Txt>
               </View>
               <IconButton icon="trash" size={19} color={colors.inkMuted} label={`${t('delete')}: ${money(r.amountMinor)}`} onPress={() => void removeRepayment(r.id)} />
-            </Animated.View>
+            </Reveal>
           ))}
         </Section>
       </Screen>

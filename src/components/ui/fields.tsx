@@ -81,25 +81,28 @@ export function PickerField({ value, icon, iconColor, onPress, muted }: { value:
   );
 }
 
+/** The whole row toggles, and screen readers meet it as one switch. */
 export function ToggleRow({ label, hint, value, onChange }: { label: string; hint?: string; value: boolean; onChange: (value: boolean) => void }) {
   const colors = useColors();
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.md, paddingVertical: space.sm }}>
+    <Press
+      shrink={1}
+      accessibilityRole="switch"
+      accessibilityLabel={hint ? `${label}, ${hint}` : label}
+      accessibilityState={{ checked: value }}
+      onPress={() => {
+        haptic.tap();
+        onChange(!value);
+      }}
+      style={{ flexDirection: 'row', alignItems: 'center', minHeight: 56, gap: space.md, paddingVertical: space.sm }}>
       <View style={{ flex: 1 }}>
         <Txt>{label}</Txt>
         {hint ? <Txt variant="meta" tone="inkMuted">{hint}</Txt> : null}
       </View>
-      <Switch
-        accessibilityLabel={label}
-        value={value}
-        onValueChange={(next) => {
-          haptic.tap();
-          onChange(next);
-        }}
-        trackColor={{ true: colors.accent, false: colors.stitchOff }}
-        thumbColor={value ? colors.onAccent : colors.sheet}
-      />
-    </View>
+      <View pointerEvents="none" importantForAccessibility="no-hide-descendants" accessibilityElementsHidden>
+        <Switch value={value} trackColor={{ true: colors.accent, false: colors.stitchOff }} thumbColor={value ? colors.onAccent : colors.sheet} />
+      </View>
+    </Press>
   );
 }
 

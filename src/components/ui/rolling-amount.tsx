@@ -8,24 +8,36 @@ import { localizeDigits } from '@/utils/money';
 
 const STRIP = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
+/** Advance widths of the digits in Anek Bangla ExtraBold, as a fraction of the font size. */
+const ADVANCE: Record<Digits, number[]> = {
+  latin: [0.625, 0.379, 0.506, 0.52, 0.588, 0.557, 0.594, 0.503, 0.593, 0.594],
+  bangla: [0.644, 0.609, 0.588, 0.809, 0.634, 0.669, 0.783, 0.635, 0.732, 0.741],
+};
+const SPRING = { damping: 24, stiffness: 170, mass: 0.9 };
+
 function Digit({ value, size, color, digits }: { value: number; size: number; color: string; digits: Digits }) {
   const height = Math.round(size * 1.25);
   const reduced = useReducedMotion();
+  const width = ADVANCE[digits][value] * size;
   const y = useSharedValue(-value * height);
+  const w = useSharedValue(width);
   useEffect(() => {
-    y.set(reduced ? -value * height : withSpring(-value * height, { damping: 24, stiffness: 170, mass: 0.9 }));
-  }, [height, reduced, value, y]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.get() }] }));
+    y.set(reduced ? -value * height : withSpring(-value * height, SPRING));
+    w.set(reduced ? width : withSpring(width, SPRING));
+  }, [height, reduced, value, w, width, y]);
+  const cell = useAnimatedStyle(() => ({ width: w.get() }));
+  // The strip is wider than the cell and stays centred in it, so no digit is ever squeezed.
+  const strip = useAnimatedStyle(() => ({ transform: [{ translateX: (w.get() - size) / 2 }, { translateY: y.get() }] }));
   return (
-    <View style={{ height, overflow: 'hidden' }}>
-      <Animated.View style={style}>
+    <Animated.View style={[{ height, overflow: 'hidden' }, cell]}>
+      <Animated.View style={[{ width: size }, strip]}>
         {STRIP.map((n) => (
-          <Text key={n} allowFontScaling={false} style={{ height, lineHeight: height, fontSize: size, color, fontFamily: fonts.heavy, fontVariant: ['tabular-nums'], includeFontPadding: false, textAlign: 'center' }}>
+          <Text key={n} allowFontScaling={false} style={{ height, lineHeight: height, fontSize: size, color, fontFamily: fonts.heavy, includeFontPadding: false, textAlign: 'center' }}>
             {localizeDigits(String(n), digits)}
           </Text>
         ))}
       </Animated.View>
-    </View>
+    </Animated.View>
   );
 }
 

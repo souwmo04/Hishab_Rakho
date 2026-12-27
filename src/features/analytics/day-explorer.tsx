@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import { View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { FadeIn } from 'react-native-reanimated';
 
 import { Calendar } from '@/components/calendar';
 import { LedgerPage } from '@/components/ledger-list';
 import { Card, Section } from '@/components/ui/layout';
+import { Reveal } from '@/components/ui/reveal';
 import { Txt } from '@/components/ui/txt';
 import { dailyExpense, listActivity } from '@/database/repositories';
 import { useI18n } from '@/hooks/use-i18n';
@@ -31,9 +32,9 @@ export function DayExplorer({ today }: { today: LocalDate }) {
         <Txt variant="body" style={{ flex: 1 }}>{relativeDate(day)}</Txt>
         {spent ? <Txt variant="amount" tabular>{money(spent)}</Txt> : null}
       </View>
-      <Animated.View key={day} entering={FadeIn.duration(180)}>
-        {items?.length ? <LedgerPage items={items} /> : <Txt tone="inkMuted">{t('nothing_that_day')}</Txt>}
-      </Animated.View>
+      <Reveal key={day} entering={FadeIn.duration(180)}>
+        {!items ? null : items.length ? <LedgerPage items={items} /> : <Txt tone="inkMuted">{t('nothing_that_day')}</Txt>}
+      </Reveal>
     </Section>
   );
 }

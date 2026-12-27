@@ -40,5 +40,5 @@ export const bn: Messages = {
   error_title: 'কিছু একটা সমস্যা হয়েছে', error_body: 'আপনার সেভ করা হিসাব বদলায়নি।', save_failed: 'সেভ হয়নি। আবার চেষ্টা করুন।', db_error_title: 'আপনার হিসাব খোলা যাচ্ছে না', db_error_body: 'কিছু মুছে যায়নি। অ্যাপ বন্ধ করে আবার খুলুন। বারবার হলে নতুন করে ইনস্টল করে ব্যাকআপ ফিরিয়ে আনুন।',
   unit_k: 'হা', unit_l: 'লা', unit_cr: 'কো',
   c_transport: 'বাস ভাড়া', c_lunch: 'দুপুরের খাবার', c_snacks: 'নাস্তা', c_breakfast: 'সকালের নাস্তা', c_tuition: 'পড়াশোনার ফি', c_books: 'বই', c_printing: 'প্রিন্ট', c_mobile: 'মোবাইল রিচার্জ', c_entertainment: 'বিনোদন', c_groceries: 'বাজার', c_rent: 'বাসা ভাড়া', c_electricity: 'বিদ্যুৎ', c_internet: 'ইন্টারনেট', c_shopping: 'কেনাকাটা', c_health: 'চিকিৎসা', c_childcare: 'সন্তান', c_supplies: 'মালামাল', c_staff: 'কর্মচারী', c_software: 'সফটওয়্যার', c_pocket_money: 'হাতখরচ', c_salary: 'বেতন', c_freelancing: 'ফ্রিল্যান্সিং', c_scholarship: 'বৃত্তি', c_business: 'ব্যবসার আয়', c_gift: 'উপহার', c_other_income: 'অন্যান্য আয়',
-  w_cash: 'নগদ টাকা', w_bkash: 'বিকাশ', w_nagad: 'নগদ (মোবাইল)', w_rocket: 'রকেট', w_bank: 'ব্যাংক অ্যাকাউন্ট', w_credit_card: 'ক্রেডিট কার্ড',
+  w_cash: 'নগদ', w_bkash: 'বিকাশ', w_nagad: 'নগদ (মোবাইল)', w_rocket: 'রকেট', w_bank: 'ব্যাংক অ্যাকাউন্ট', w_credit_card: 'ক্রেডিট কার্ড',
 };

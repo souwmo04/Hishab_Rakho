@@ -7,9 +7,10 @@ import { ToggleRow } from '@/components/ui/fields';
 import { Card, Header, LinkRow, Rule } from '@/components/ui/layout';
 import { Txt } from '@/components/ui/txt';
 import { useI18n } from '@/hooks/use-i18n';
+import { usePinEntry } from '@/hooks/use-pin-entry';
 import { useColors } from '@/hooks/use-theme';
 import { haptic } from '@/services/haptics';
-import { askBiometric, biometricsAvailable, checkPin, PIN_LENGTH, removePin, setBiometric, setPin as savePin, useLock } from '@/services/lock';
+import { askBiometric, biometricsAvailable, checkPin, removePin, setBiometric, setPin, useLock } from '@/services/lock';
 import { showToast } from '@/store/toast';
 import { GUTTER, space } from '@/theme/tokens';
 
@@ -24,7 +25,6 @@ export function AppLockScreen() {
   const biometric = useLock((s) => s.biometric);
   const [canUseBiometric, setCanUse] = useState(false);
   const [step, setStep] = useState<Step>({ name: 'menu' });
-  const [pin, setPin] = useState('');
   const [message, setMessage] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
 
@@ -34,7 +34,7 @@ export function AppLockScreen() {
 
   const go = (next: Step, note: string | null = null) => {
     setStep(next);
-    setPin('');
+    reset();
     setMessage(note);
   };
   const reject = (next: Step, note: string) => {
@@ -47,7 +47,7 @@ export function AppLockScreen() {
     if (step.name === 'create') return go({ name: 'confirm', first: value });
     if (step.name === 'confirm') {
       if (value !== step.first) return reject({ name: 'create' }, t('pin_mismatch'));
-      await savePin(value);
+      await setPin(value);
       haptic.success();
       go({ name: 'menu' });
       return showToast(t('pin_set'));
@@ -61,15 +61,7 @@ export function AppLockScreen() {
     showToast(t('pin_off'));
   };
 
-  const onKey = (key: string) => {
-    if (key === 'del') return setPin(pin.slice(0, -1));
-    if (key === 'clear') return setPin('');
-    if (pin.length >= PIN_LENGTH) return;
-    const next = pin + key;
-    setPin(next);
-    setMessage(null);
-    if (next.length === PIN_LENGTH) void submit(next);
-  };
+  const { pin, onKey, reset } = usePinEntry({ onStart: () => setMessage(null), onComplete: (value) => void submit(value) });
 
   const toggleBiometric = async (on: boolean) => {
     if (on && !(await askBiometric(t('use_biometric'), t('cancel')))) return;

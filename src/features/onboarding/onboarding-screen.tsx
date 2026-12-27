@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import Animated, { FadeIn } from 'react-native-reanimated';
+import { FadeIn } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 
 import { Button } from '@/components/ui/button';
+import { CoverStatusBar } from '@/components/ui/cover-status-bar';
 import { Chip, OptionRow } from '@/components/ui/fields';
 import { Icon } from '@/components/ui/icon';
 import { Press } from '@/components/ui/press';
+import { Reveal } from '@/components/ui/reveal';
 import { Txt } from '@/components/ui/txt';
 import { PERSONAS, WALLET_PRESETS, type Persona } from '@/constants/presets';
 import { seed } from '@/database/seed';
@@ -49,7 +50,7 @@ export function OnboardingScreen() {
   if (step === 0) {
     return (
       <View style={{ flex: 1, backgroundColor: colors.cover, paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xl, paddingLeft: GUTTER + 26, paddingRight: GUTTER }}>
-        <StatusBar style="light" />
+        <CoverStatusBar />
         {/* The ledger's stitched binding, as on the app icon. */}
         <View style={{ position: 'absolute', left: GUTTER, top: 0, bottom: 0, justifyContent: 'space-evenly' }}>
           {Array.from({ length: 14 }, (_, i) => <View key={i} style={{ width: 5, height: 26, borderRadius: 3, backgroundColor: colors.marigold }} />)}
@@ -85,7 +86,7 @@ export function OnboardingScreen() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.page, paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg }}>
-      <Animated.View key={step} entering={FadeIn.duration(220)} style={{ flex: 1 }}>
+      <Reveal key={step} entering={FadeIn.duration(220)} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xl }}>
           <Txt variant="title" accessibilityRole="header">{t(step === 1 ? 'who_are_you' : 'which_wallets')}</Txt>
           <Txt tone="inkMuted" style={{ marginTop: space.xs, marginBottom: space.xl }}>{t(step === 1 ? 'who_hint' : 'which_hint')}</Txt>
@@ -108,7 +109,7 @@ export function OnboardingScreen() {
             </View>
           )}
         </ScrollView>
-      </Animated.View>
+      </Reveal>
       <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: GUTTER, alignItems: 'center' }}>
         <Press accessibilityLabel={t('back')} onPress={() => setStep(step - 1)} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.sunken }}>
           <Icon name="back" color={colors.ink} />
