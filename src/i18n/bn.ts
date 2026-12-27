@@ -29,6 +29,8 @@ export const bn: Messages = {
   budget_empty: 'কোনো বাজেট নেই', budget_empty_hint: 'দিন, সপ্তাহ বা মাসের সীমা ঠিক করুন। খরচ হলে সেলাইগুলো ভরতে থাকবে।', add_budget: 'বাজেট যোগ করুন', edit_budget: 'বাজেট বদলান', period: 'সময়কাল', daily: 'দৈনিক', weekly: 'সাপ্তাহিক', monthly: 'মাসিক', all_spending: 'সব খরচ', limit: 'সীমা', applies_to: 'কোন খরচের জন্য', delete_budget_q: 'বাজেটটি মুছবেন?', delete_budget_body: 'আপনার হিসাবের কোনো পরিবর্তন হবে না।',
   categories: 'খাত', add_category: 'খাত যোগ করুন', edit_category: 'খাত বদলান', category_name: 'নাম', category_name_hint: 'বাস ভাড়া', icon: 'আইকন', color: 'রং', shortcut: 'ঝটপট যোগে দেখান', default_amount: 'সাধারণত যত লাগে', default_amount_hint: 'এই খাত বাছলে অঙ্কটি নিজে থেকেই বসে যাবে।', reorder_hint: 'হাতল চেপে ধরে টেনে সাজান।', name_required: 'নাম লিখুন',
   delete_category_q: 'খাতটি মুছবেন?', delete_category_unused: 'এই খাতে কোনো হিসাব নেই।', delete_category_used: 'এই খাতে {n}টি হিসাব আছে। সেগুলো থাকবে, তবে খাত ছাড়া হয়ে যাবে।', drag: '{name} সাজান', move_up: 'উপরে নিন', move_down: 'নিচে নিন',
+  // Opening scene
+  good_dawn: 'শুভ সকাল', good_day: 'শুভ দিন', good_dusk: 'শুভ সন্ধ্যা', good_night: 'শুভ সন্ধ্যা', good_dawn_name: 'শুভ সকাল, {name}', good_day_name: 'শুভ দিন, {name}', good_dusk_name: 'শুভ সন্ধ্যা, {name}', good_night_name: 'শুভ সন্ধ্যা, {name}',
   // Name and account
   your_name: 'আপনার নাম', name_title: 'আপনাকে কী নামে ডাকব?', name_hint: 'আপনার নাম', name_why: 'হোমে এই নামে আপনাকে স্বাগত জানানো হবে। যেকোনো সময় বদলাতে পারবেন।',
   hi_name: 'হাই, {name}', hi: 'হাই', add_name: 'আপনার নাম লিখুন', you_spent_today: 'আজ আপনার খরচ',

@@ -38,6 +38,8 @@ export const en = {
   // Categories
   categories: 'Categories', add_category: 'Add category', edit_category: 'Edit category', category_name: 'Name', category_name_hint: 'Bus fare', icon: 'Icon', color: 'Color', shortcut: 'Show in quick add', default_amount: 'Usual amount', default_amount_hint: 'Filled in for you when you pick this category.', reorder_hint: 'Hold the handle and drag to reorder.', name_required: 'Enter a name',
   delete_category_q: 'Delete this category?', delete_category_unused: 'No entries use it.', delete_category_used: '{n} {n|entry uses|entries use} this category. Nothing is deleted from your history: {n|it becomes|they become} uncategorized.', drag: 'Reorder {name}', move_up: 'Move up', move_down: 'Move down',
+  // Opening scene
+  good_dawn: 'Good morning', good_day: 'Good day', good_dusk: 'Good evening', good_night: 'Good evening', good_dawn_name: 'Good morning, {name}', good_day_name: 'Good day, {name}', good_dusk_name: 'Good evening, {name}', good_night_name: 'Good evening, {name}',
   // Name and account
   your_name: 'Your name', name_title: 'What should we call you?', name_hint: 'Your name', name_why: 'It greets you on Home. You can change it any time.',
   hi_name: 'Hi, {name}', hi: 'Hi there', add_name: 'Add your name', you_spent_today: 'You spent today',
