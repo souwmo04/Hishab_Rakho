@@ -1,7 +1,5 @@
 import { Tabs, type BottomTabBarProps } from 'expo-router/tabs';
 
-import { GuideCard } from '@/features/guide/guide-card';
-
 import { TabBar } from './tab-bar';
 
 function renderTabBar({ state, navigateToTab }: BottomTabBarProps) {
@@ -10,12 +8,7 @@ function renderTabBar({ state, navigateToTab }: BottomTabBarProps) {
     const route = state.routes.find((r) => r.name === name);
     if (route) navigateToTab(route.key);
   };
-  return (
-    <>
-      <GuideCard active={active} onSelect={select} />
-      <TabBar active={active} onSelect={select} />
-    </>
-  );
+  return <TabBar active={active} onSelect={select} />;
 }
 
 export function TabsLayout() {
