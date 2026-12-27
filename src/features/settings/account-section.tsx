@@ -55,7 +55,7 @@ export function AccountSection() {
       {account ? (
         <Card style={{ gap: space.md }}>
           <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-            <Icon name={attention ? 'alert' : 'cloud'} color={attention ? colors.warning : colors.income} />
+            <Icon name={attention ? 'alert' : 'cloud'} color={attention ? colors.warning : status === 'failed' ? colors.inkMuted : colors.income} />
             <View style={{ flex: 1 }}>
               <Txt numberOfLines={1}>{account.email}</Txt>
               <Txt variant="meta" tone="inkMuted" accessibilityLiveRegion="polite">{line}</Txt>

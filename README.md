@@ -59,6 +59,7 @@ In the cloud with an Expo account: `npx eas-cli@latest build -p android --profil
 - **Budgets.** Daily, weekly or monthly, for everything or one category, with a warning near and over the limit.
 - **Activity.** Search and filters, editing, swipe to delete with undo.
 - **Privacy.** Encrypted database, PIN lock with fingerprint or face, hidden amounts.
+- **First-open guide.** You add, change and remove a real entry, then see the rest of the app. Settings shows it again.
 - **Account.** Continue with Google: records save by themselves to a private folder in the user's own Google Drive and come back after a reinstall.
 - **Backup.** Password-encrypted backup file, restore with a preview, and CSV export.
 - English and Bangla, Latin or Bangla digits, light and dark themes, reduced-motion and screen-reader support.

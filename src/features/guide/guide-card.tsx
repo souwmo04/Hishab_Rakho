@@ -1,4 +1,5 @@
-import { useEffect } from 'react';
+import { useIsFocused } from 'expo-router';
+import { useEffect, useRef } from 'react';
 import { View } from 'react-native';
 import { FadeInDown } from 'react-native-reanimated';
 
@@ -19,15 +20,23 @@ export function GuideCard({ active, onSelect }: { active: string; onSelect: (tab
   const colors = useColors();
   const seen = useApp((s) => s.settings.guideSeen);
   const { step, restore } = useGuide();
+  const focused = useIsFocused();
+  const shown = useRef<string | null>(null);
 
   useEffect(() => {
     if (!seen && !useGuide.getState().step) startGuide();
   }, [seen]);
-  // Only when the step changes: the user may look around in between.
+  // Once per step, so the user may look around in between. A step can change under the entry screen,
+  // and a tab only switches once that has closed.
   useEffect(() => {
-    if (step && GUIDE_TAB[step] !== active) onSelect(GUIDE_TAB[step]);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step]);
+    if (!step) {
+      shown.current = null;
+      return;
+    }
+    if (!focused || shown.current === step) return;
+    shown.current = step;
+    if (GUIDE_TAB[step] !== active) onSelect(GUIDE_TAB[step]);
+  }, [active, focused, onSelect, step]);
 
   if (!step) return null;
   const at = GUIDE_STEPS.indexOf(step);

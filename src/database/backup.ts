@@ -69,6 +69,9 @@ const same = (name: TableName, a: Row, b: Row) => TABLES[name].every((c) => c ==
 
 class DryRun extends Error {}
 
+/** Rows per statement. SQLite allows at least 999 values in one. */
+const CHUNK = 50;
+
 /**
  * Adds a backup to this phone's records, matching by id. Restoring the same file twice
  * changes nothing. Runs in one transaction: it applies completely or not at all.
@@ -84,8 +87,11 @@ export async function mergeSnapshot(
       for (const name of NAMES) {
         const columns = TABLES[name];
         const local = new Map((await db.all<Row>(`SELECT ${columns.join(', ')} FROM ${name}`)).map((r) => [r.id as string, r]));
-        const upsert = `INSERT INTO ${name} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(',')})
-          ON CONFLICT(id) DO UPDATE SET ${columns.filter((c) => c !== 'id').map((c) => `${c}=excluded.${c}`).join(', ')}`;
+        const insert = `INSERT INTO ${name} (${columns.join(', ')}) VALUES `;
+        const one = `(${columns.map(() => '?').join(',')})`;
+        const update = ` ON CONFLICT(id) DO UPDATE SET ${columns.filter((c) => c !== 'id').map((c) => `${c}=excluded.${c}`).join(', ')}`;
+        const save = (rows: Row[]) => db.run(insert + rows.map(() => one).join(',') + update, rows.flatMap((row) => columns.map((c) => row[c])));
+        const pending: { row: Row; isNew: boolean }[] = [];
         for (const row of snapshot[name]) {
           const mine = local.get(row.id as string);
           if (mine && same(name, mine, row)) {
@@ -97,12 +103,24 @@ export async function mergeSnapshot(
             report.conflicts++;
             if (policy === 'keep_phone') continue;
           }
+          pending.push({ row, isNew: !mine || untouchedPreset });
+        }
+        // Many rows in one statement restore years of records in moments instead of minutes.
+        for (let i = 0; i < pending.length; i += CHUNK) {
+          const chunk = pending.slice(i, i + CHUNK);
           try {
-            await db.run(upsert, columns.map((c) => row[c]));
-            if (!mine || untouchedPreset) report.added++;
+            await save(chunk.map((p) => p.row));
+            report.added += chunk.filter((p) => p.isNew).length;
           } catch {
-            // The failed statement is undone by SQLite; the rest of the merge continues.
-            report.skipped++;
+            // SQLite undid the whole statement: find the rows that cannot be stored and keep the rest.
+            for (const { row, isNew } of chunk) {
+              try {
+                await save([row]);
+                if (isNew) report.added++;
+              } catch {
+                report.skipped++;
+              }
+            }
           }
         }
       }
