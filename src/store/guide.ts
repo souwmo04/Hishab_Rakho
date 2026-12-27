@@ -1,3 +1,5 @@
+import type { ComponentRef } from 'react';
+import type { View } from 'react-native';
 import { create } from 'zustand';
 
 import { nextStep, type GuideEvent, type GuideStep } from '@/features/guide/steps';
@@ -11,12 +13,17 @@ interface Guide {
   entryId: string | null;
   /** Brings the removed entry back. */
   restore: (() => Promise<unknown>) | null;
-  /** Height of the card, so messages can appear above it. */
-  height: number;
 }
 
-const OFF: Guide = { step: null, entryId: null, restore: null, height: 0 };
+const OFF: Guide = { step: null, entryId: null, restore: null };
 export const useGuide = create<Guide>(() => OFF);
+
+/** The real buttons and rows the guide lights up, registered by whoever draws them. */
+export const guideTargets = new Map<'add' | 'entry', ComponentRef<typeof View>>();
+export function setGuideTarget(name: 'add' | 'entry', view: ComponentRef<typeof View> | null): void {
+  if (view) guideTargets.set(name, view);
+  else guideTargets.delete(name);
+}
 
 export const startGuide = () => useGuide.setState({ ...OFF, step: 'start' });
 
@@ -45,4 +52,9 @@ export function guideSaw(event: 'added' | 'changed' | 'removed', id: string, res
     useGuide.setState({ restore: restore ?? null });
   }
   advance(event);
+}
+
+export function markTip(tip: string): void {
+  const { tipsSeen } = useApp.getState().settings;
+  if (!tipsSeen.includes(tip)) void setSettings({ tipsSeen: [...tipsSeen, tip] });
 }

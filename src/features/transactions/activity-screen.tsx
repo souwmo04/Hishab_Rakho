@@ -45,7 +45,7 @@ export function ActivityScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { categories, categoryById, wallets, archivedWallets, walletById } = useCatalog();
-  const renderEntry = useLedgerRow();
+  const renderEntry = useLedgerRow({ guided: true });
 
   const [searchText, setSearch] = useState('');
   const search = useDeferredValue(searchText);

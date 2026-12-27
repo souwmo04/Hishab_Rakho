@@ -7,12 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Icon, type IconName } from '@/components/ui/icon';
 import { Press } from '@/components/ui/press';
 import { Txt } from '@/components/ui/txt';
-import { GuideRing } from '@/features/guide/guide-ring';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors } from '@/hooks/use-theme';
 import type { MessageKey } from '@/i18n';
 import { haptic } from '@/services/haptics';
-import { useGuide } from '@/store/guide';
+import { setGuideTarget } from '@/store/guide';
 import { radius } from '@/theme/tokens';
 
 /** Five equal slots. The middle one is the add button, not a destination. */
@@ -31,7 +30,6 @@ export function TabBar({ active, onSelect }: { active: string; onSelect: (name: 
   const router = useRouter();
   const reduced = useReducedMotion();
   const { t } = useI18n();
-  const pointAtAdd = useGuide((s) => s.step === 'add');
   const [width, setWidth] = useState(0);
   const slot = width / SLOTS.length;
   const x = SLOTS.findIndex((s) => s?.name === active) * slot + (slot - MARK) / 2;
@@ -44,17 +42,18 @@ export function TabBar({ active, onSelect }: { active: string; onSelect: (name: 
           if (!item) {
             return (
               <View key="add" style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                <Press
-                  accessibilityLabel={t('add_entry')}
-                  shrink={0.9}
-                  onPress={() => {
-                    haptic.press();
-                    router.push('/entry');
-                  }}
-                  style={{ width: 54, height: 48, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cover }}>
-                  <Icon name="add" size={26} color={colors.onCover} strokeWidth={2.5} />
-                  {pointAtAdd ? <GuideRing radius={radius.lg + 5} outset={5} /> : null}
-                </Press>
+                <View collapsable={false} ref={(view) => setGuideTarget('add', view)}>
+                  <Press
+                    accessibilityLabel={t('add_entry')}
+                    shrink={0.9}
+                    onPress={() => {
+                      haptic.press();
+                      router.push('/entry');
+                    }}
+                    style={{ width: 54, height: 48, borderRadius: radius.lg, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.cover }}>
+                    <Icon name="add" size={26} color={colors.onCover} strokeWidth={2.5} />
+                  </Press>
+                </View>
               </View>
             );
           }

@@ -1,14 +1,13 @@
 import { useRouter } from 'expo-router';
-import { memo, useEffect, useRef } from 'react';
+import { memo, useEffect, useRef, type ComponentRef } from 'react';
 import { View } from 'react-native';
 import Swipeable, { type SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable';
 
-import { GuideRing } from '@/features/guide/guide-ring';
 import { useCatalog } from '@/hooks/use-catalog';
 import { useI18n, type I18n } from '@/hooks/use-i18n';
 import { useColors, useHue } from '@/hooks/use-theme';
 import { deleteEntry } from '@/services/entries';
-import { useGuide } from '@/store/guide';
+import { setGuideTarget, useGuide } from '@/store/guide';
 import { fonts, space, type Colors } from '@/theme/tokens';
 import type { ActivityItem } from '@/types/models';
 import { toLocalDate } from '@/utils/date';
@@ -61,12 +60,20 @@ interface RowProps {
   iconColor: string;
   /** For lists without day headings: entries from earlier days show their date instead of the time. */
   showDate?: boolean;
+  /** Only one list may answer the guide, as the same entry can be on several screens. */
+  guided?: boolean;
 }
 
-const Row = memo(function Row({ item, catalog, i18n, colors, iconColor, showDate }: RowProps) {
+const Row = memo(function Row({ item, catalog, i18n, colors, iconColor, showDate, guided }: RowProps) {
   const router = useRouter();
-  const guide = useGuide((s) => (s.entryId === item.id && (s.step === 'edit' || s.step === 'remove') ? s.step : null));
+  const guide = useGuide((s) => (guided && s.entryId === item.id && (s.step === 'edit' || s.step === 'remove') ? s.step : null));
   const swipe = useRef<SwipeableMethods>(null);
+  const place = useRef<ComponentRef<typeof View>>(null);
+  useEffect(() => {
+    if (!guide) return;
+    setGuideTarget('entry', place.current);
+    return () => setGuideTarget('entry', null);
+  }, [guide]);
   useEffect(() => {
     if (guide !== 'remove') return;
     // The guide shows the swipe by doing it, and leaves the bin open to press.
@@ -105,37 +112,38 @@ const Row = memo(function Row({ item, catalog, i18n, colors, iconColor, showDate
           {flow === 'in' && !i18n.hideAmounts ? `+${amount}` : amount}
         </Txt>
       </View>
-      {guide ? <GuideRing radius={4} /> : null}
     </Press>
   );
   if (item.source !== 'transaction' && item.source !== 'transfer') return row;
   return (
-    <Swipeable
-      ref={swipe}
-      friction={1.6}
-      rightThreshold={56}
-      overshootRight={false}
-      renderRightActions={() => (
-        <Press
-          accessibilityLabel={i18n.t('delete')}
-          onPress={() => void deleteEntry(item)}
-          shrink={1}
-          style={{ width: 76, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger }}>
-          <Icon name="trash" color={colors.sheet} />
-        </Press>
-      )}>
-      {row}
-    </Swipeable>
+    <View ref={place} collapsable={false}>
+      <Swipeable
+        ref={swipe}
+        friction={1.6}
+        rightThreshold={56}
+        overshootRight={false}
+        renderRightActions={() => (
+          <Press
+            accessibilityLabel={i18n.t('delete')}
+            onPress={() => void deleteEntry(item)}
+            shrink={1}
+            style={{ width: 76, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.danger }}>
+            <Icon name="trash" color={colors.sheet} />
+          </Press>
+        )}>
+        {row}
+      </Swipeable>
+    </View>
   );
 });
 
-export function useLedgerRow() {
+export function useLedgerRow({ guided = false } = {}) {
   const catalog = useCatalog();
   const i18n = useI18n();
   const colors = useColors();
   const hue = useHue();
   return function renderRow(item: ActivityItem, showDate = false) {
-    return <Row item={item} catalog={catalog} i18n={i18n} colors={colors} showDate={showDate} iconColor={hue(catalog.categoryById.get(item.categoryId ?? '')?.color)} />;
+    return <Row item={item} catalog={catalog} i18n={i18n} colors={colors} showDate={showDate} guided={guided} iconColor={hue(catalog.categoryById.get(item.categoryId ?? '')?.color)} />;
   };
 }
 
