@@ -23,11 +23,11 @@ import { useColors, useIsDark } from '@/hooks/use-theme';
 import { clearExports } from '@/services/backup/files';
 import { loadLock, useLock } from '@/services/lock';
 import { watchAccount } from '@/store/account';
-import { attachDatabase, loadLook, useApp } from '@/store/app';
+import { attachDatabase, loadLook, nextOpen, useApp } from '@/store/app';
 
 import { Problem } from './error-screens';
 import { LockScreen } from './lock-screen';
-import { OpeningCover } from './opening-cover';
+import { OpeningScene } from './opening/opening-scene';
 import { useAutoLock } from './use-auto-lock';
 
 void SplashScreen.preventAutoHideAsync();
@@ -45,12 +45,13 @@ export function RootLayout() {
   const { t } = useI18n();
   const reduced = useReducedMotion();
   const [opening, setOpening] = useState(!reduced);
+  const [opens, setOpens] = useState(0);
   const opened = useCallback(() => setOpening(false), []);
   useAutoLock();
 
   useEffect(() => {
     clearExports();
-    Promise.all([loadLook(), loadLock()]).then(() => setChecked(true), () => setFailed(true));
+    Promise.all([loadLook(), loadLock(), nextOpen().then(setOpens, () => undefined)]).then(() => setChecked(true), () => setFailed(true));
   }, [attempt]);
 
   // The encrypted database is opened only after the lock has been passed.
@@ -119,7 +120,7 @@ export function RootLayout() {
       <SafeAreaProvider>
         <StatusBar style={dark ? 'light' : 'dark'} />
         <View style={{ flex: 1, backgroundColor: colors.page }}>{content}</View>
-        {opening ? <OpeningCover onDone={opened} /> : null}
+        {opening ? <OpeningScene opens={opens} onDone={opened} /> : null}
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );
