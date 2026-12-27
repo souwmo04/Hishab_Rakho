@@ -11,6 +11,7 @@ import { RollingAmount } from '@/components/ui/rolling-amount';
 import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/txt';
 import { categoryTotals, dailyExpense, monthlyTotals, totals } from '@/database/repositories';
+import { amountEnd, CoverScene } from '@/features/app/cover-scene';
 import { useI18n } from '@/hooks/use-i18n';
 import { useQuery } from '@/hooks/use-query';
 import { useColors } from '@/hooks/use-theme';
@@ -99,6 +100,7 @@ export function InsightsScreen() {
       <ChartScroll showsVerticalScrollIndicator={false}>
         <View style={{ position: 'absolute', top: -600, left: 0, right: 0, height: 600, backgroundColor: colors.cover }} />
         <Cover style={{ gap: space.xs }}>
+          <CoverScene coinTop={58} amountTo={amountEnd(hideAmounts ? '' : formatMoney(spent), 58)} />
           <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
             <Txt variant="heading" tone="onCover" style={{ flex: 1 }}>{title}</Txt>
             {period === 'custom' ? (

@@ -12,6 +12,7 @@ import { Segmented } from '@/components/ui/segmented';
 import { Txt } from '@/components/ui/txt';
 import { debtTotals } from '@/database/repositories';
 import { useCatalog } from '@/hooks/use-catalog';
+import { amountEnd, CoverScene } from '@/features/app/cover-scene';
 import { useI18n } from '@/hooks/use-i18n';
 import { useQuery } from '@/hooks/use-query';
 import { useColors, useHue } from '@/hooks/use-theme';
@@ -95,7 +96,8 @@ export function MoneyScreen() {
     <View style={{ flex: 1, backgroundColor: colors.page }}>
       <CoverStatusBar />
       <Cover>
-        <Txt variant="heading" tone="onCoverMuted">{heading}</Txt>
+        <CoverScene coinTop={24} amountTo={amountEnd(hideAmounts ? '' : formatMoney(amount), 54)} />
+        <Txt pointerEvents="none" variant="heading" tone="onCoverMuted">{heading}</Txt>
         <RollingAmount size={54} text={hideAmounts ? '৳••••' : formatMoney(amount)} spoken={`${heading}: ${money(amount)}`} color={colors.onCover} digits={digits} />
       </Cover>
       <ScrollView contentContainerStyle={{ padding: GUTTER, paddingBottom: space.xxxl, gap: space.xl }}>
