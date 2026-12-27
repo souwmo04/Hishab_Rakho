@@ -12,6 +12,7 @@ import { useI18n } from '@/hooks/use-i18n';
 import { useLock } from '@/services/lock';
 import { setSettings, useApp } from '@/store/app';
 import { startGuide } from '@/store/guide';
+import { openNameSheet } from '@/store/name-sheet';
 import { space } from '@/theme/tokens';
 import type { WeekStart } from '@/utils/date';
 
@@ -28,6 +29,9 @@ export function SettingsScreen() {
 
   return (
     <Screen title={t('settings')}>
+      <Card style={{ paddingVertical: space.xs }}>
+        <LinkRow icon="user" label={t('your_name')} detail={settings.userName || t('not_set')} onPress={openNameSheet} />
+      </Card>
       <AccountSection />
       <Section title={t('appearance')}>
         <Card style={{ gap: space.lg }}>
