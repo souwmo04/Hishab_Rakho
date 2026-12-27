@@ -8,7 +8,7 @@ export const en = {
   // Periods and dates
   today: 'Today', yesterday: 'Yesterday', this_week: 'This week', this_month: 'This month', week: 'Week', month: 'Month', year: 'Year', custom: 'Custom', from: 'From', to: 'To', date: 'Date', time: 'Time', previous: 'Previous', following: 'Next',
   // Home
-  spent_today: 'Spent today', spent_on: 'Spent on {date}', spent_week: 'Spent this week', spent_month: 'Spent this month', daily_average: 'Daily average {amount}',
+  spent_on: 'Spent on {date}', spent_week: 'Spent this week', spent_month: 'Spent this month', daily_average: 'Daily average {amount}',
   hide_amounts: 'Hide amounts', show_amounts: 'Show amounts', left_of: '{left} left of {limit}', over_by: '{amount} over your {limit} budget',
   quick_add: 'Quick add', customize: 'Customize', available: 'Available', in_this_month: 'In this month', out_this_month: 'Out this month', net_this_month: 'Net this month', wallets: 'Wallets', recent: 'Recent', budgets: 'Budgets',
   home_empty: 'Nothing recorded yet', home_empty_hint: 'Tap + to record what you just spent. The amount is all you need.',

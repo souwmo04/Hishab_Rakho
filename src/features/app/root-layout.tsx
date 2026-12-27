@@ -15,7 +15,9 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FeedbackHost } from '@/components/ui/feedback';
+import { NameSheet } from '@/features/settings/name-sheet';
 import { openAppDatabase } from '@/database/expo';
+import { useCountOpens } from '@/hooks/use-count-opens';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors, useIsDark } from '@/hooks/use-theme';
 import { clearExports } from '@/services/backup/files';
@@ -60,6 +62,7 @@ export function RootLayout() {
     });
   }, [attempt, checked, db, locked]);
 
+  useCountOpens(!!db && !locked && !opening);
   useEffect(() => (db ? watchAccount() : undefined), [db]);
 
   const settled = (fontsReady || !!fontError) && (failed || (checked && (locked || !!db)));
@@ -102,6 +105,7 @@ export function RootLayout() {
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
           </Stack.Protected>
         </Stack>
+        <NameSheet />
         <FeedbackHost />
         {/* A Modal, so it also covers any open sheet when the app locks again. */}
         <Modal visible={locked} animationType="fade" statusBarTranslucent navigationBarTranslucent onRequestClose={() => undefined}>

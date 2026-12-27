@@ -6,7 +6,7 @@ export const bn: Messages = {
   save: 'সেভ করুন', cancel: 'বাতিল', delete: 'মুছুন', edit: 'বদলান', undo: 'ফিরিয়ে আনুন', done: 'হয়েছে', next: 'এগিয়ে যান', clear: 'মুছে দিন', add: 'যোগ করুন', apply: 'দেখান', try_again: 'আবার চেষ্টা করুন', see_all: 'সব দেখুন',
   optional: 'ঐচ্ছিক', none: 'কোনোটি নয়', all: 'সব', not_set: 'দেওয়া নেই',
   today: 'আজ', yesterday: 'গতকাল', this_week: 'এই সপ্তাহ', this_month: 'এই মাস', week: 'সপ্তাহ', month: 'মাস', year: 'বছর', custom: 'নিজের মতো', from: 'শুরু', to: 'শেষ', date: 'তারিখ', time: 'সময়', previous: 'আগের', following: 'পরের',
-  spent_today: 'আজকের খরচ', spent_on: '{date} তারিখের খরচ', spent_week: 'এই সপ্তাহের খরচ', spent_month: 'এই মাসের খরচ', daily_average: 'দিনে গড়ে {amount}',
+  spent_on: '{date} তারিখের খরচ', spent_week: 'এই সপ্তাহের খরচ', spent_month: 'এই মাসের খরচ', daily_average: 'দিনে গড়ে {amount}',
   hide_amounts: 'টাকার অঙ্ক লুকান', show_amounts: 'টাকার অঙ্ক দেখান', left_of: '{limit} থেকে {left} বাকি', over_by: '{limit} বাজেট থেকে {amount} বেশি',
   quick_add: 'ঝটপট যোগ', customize: 'সাজিয়ে নিন', available: 'হাতে আছে', in_this_month: 'এ মাসে আয়', out_this_month: 'এ মাসে খরচ', net_this_month: 'এ মাসে থাকল', wallets: 'ওয়ালেট', recent: 'সাম্প্রতিক', budgets: 'বাজেট',
   home_empty: 'এখনো কিছু লেখা হয়নি', home_empty_hint: 'এইমাত্র যা খরচ করলেন, + চেপে লিখে ফেলুন। শুধু টাকার অঙ্ক দিলেই হবে।',

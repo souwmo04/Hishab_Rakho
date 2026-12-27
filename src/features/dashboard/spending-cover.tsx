@@ -4,18 +4,18 @@ import { View } from 'react-native';
 
 import { Bars } from '@/components/charts/bars';
 import { IconButton } from '@/components/ui/button';
+import { CountingAmount } from '@/components/ui/counting-amount';
 import { Cover } from '@/components/ui/layout';
 import { Press } from '@/components/ui/press';
-import { RollingAmount } from '@/components/ui/rolling-amount';
 import { Stitches } from '@/components/ui/stitches';
 import { Txt } from '@/components/ui/txt';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors } from '@/hooks/use-theme';
 import { haptic } from '@/services/haptics';
-import { setSettings } from '@/store/app';
+import { setSettings, useApp } from '@/store/app';
+import { openNameSheet } from '@/store/name-sheet';
 import { space } from '@/theme/tokens';
 import type { BudgetPeriod } from '@/types/models';
-import { formatMoney } from '@/utils/money';
 
 import type { Dashboard, HomePeriod } from './use-dashboard';
 
@@ -25,13 +25,14 @@ export function SpendingCover({ data }: { data: Dashboard }) {
   const { t, money, plainMoney, compact, date, digits, hideAmounts, relativeDate } = useI18n();
   const colors = useColors();
   const router = useRouter();
+  const userName = useApp((s) => s.settings.userName);
   const [period, setPeriod] = useState<HomePeriod>('day');
   const [picked, setPicked] = useState<string | null>(null);
 
   const days = period === 'month' ? data.monthDays : data.weekDays;
   const day = days.find((d) => d.date === picked);
   const amount = day?.total ?? { day: data.todayMinor, week: data.weekMinor, month: data.monthMinor }[period];
-  const heading = day && day.date !== data.today ? t('spent_on', { date: date(day.date) }) : period === 'day' || day ? t('spent_today') : t(period === 'week' ? 'spent_week' : 'spent_month');
+  const heading = day && day.date !== data.today ? t('spent_on', { date: date(day.date) }) : period === 'day' || day ? t('you_spent_today') : t(period === 'week' ? 'spent_week' : 'spent_month');
   const budget = day ? undefined : data.budgets.find((b) => b.categoryId === null && b.period === BUDGET_FOR[period]);
   const left = budget ? budget.limitMinor - budget.spentMinor : 0;
   const budgetText = budget
@@ -49,14 +50,17 @@ export function SpendingCover({ data }: { data: Dashboard }) {
   return (
     <Cover style={{ gap: space.lg }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
-        <Txt variant="label" tone="onCoverMuted" style={{ flex: 1 }}>{date(data.today, 'full')}</Txt>
+        <Press shrink={0.98} onPress={openNameSheet} accessibilityHint={t('your_name')} style={{ flex: 1, minHeight: 48, justifyContent: 'center' }}>
+          <Txt variant="title" tone="onCover" numberOfLines={1} style={{ lineHeight: 34 }}>{userName ? t('hi_name', { name: userName }) : t('hi')}</Txt>
+          <Txt variant="meta" tone="onCoverMuted" numberOfLines={1}>{userName ? date(data.today, 'full') : t('add_name')}</Txt>
+        </Press>
         <IconButton icon={hideAmounts ? 'eye_off' : 'eye'} label={t(hideAmounts ? 'show_amounts' : 'hide_amounts')} color={colors.onCover} onPress={() => void setSettings({ hideAmounts: !hideAmounts })} />
         <IconButton icon="settings" label={t('settings')} color={colors.onCover} onPress={() => router.push('/settings')} />
       </View>
 
       <View>
         <Txt variant="heading" tone="onCoverMuted">{heading}</Txt>
-        <RollingAmount text={hideAmounts ? '৳••••' : formatMoney(amount)} spoken={`${heading}: ${money(amount)}`} color={colors.onCover} digits={digits} />
+        <CountingAmount minor={amount} hidden={hideAmounts} spoken={`${heading}: ${money(amount)}`} color={colors.onCover} digits={digits} />
         <Txt variant="label" tone="onCoverMuted">{t('daily_average', { amount: money(data.averageMinor) })}</Txt>
       </View>
 
