@@ -6,7 +6,7 @@ import type { DayPart, Palette } from './plan';
 import { during, easeOut, settle, sway, type Clock } from './timing';
 
 /** A palm: a bent trunk and drooping leaves, its foot at (0, 0). */
-function Palm({ x, y, size, color, lean = 1 }: { x: number; y: number; size: number; color: string; lean?: number }) {
+export function Palm({ x, y, size, color, lean = 1 }: { x: number; y: number; size: number; color: string; lean?: number }) {
   return (
     <G transform={`translate(${x} ${y}) scale(${(size / 100) * lean} ${size / 100})`} fill={color}>
       <Path d="M-3 0 Q2 -40 9 -72 L14 -71 Q9 -38 4 0Z" />

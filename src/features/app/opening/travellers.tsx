@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import Animated, { useAnimatedStyle } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, useDerivedValue, type SharedValue } from 'react-native-reanimated';
 import Svg, { Circle, Defs, G, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
 
 import type { Palette } from './plan';
@@ -11,6 +11,24 @@ const GREEN = '#0B7A5E';
 const SKIN = '#7A4A32';
 const WHITE = '#FFF8EC';
 
+export function BoatArt({ size }: { size: number }) {
+  return (
+    <Svg width={size} height={(size * 170) / 190} viewBox="0 0 190 170">
+      <Path d="M96 138 V14" stroke="#4A2A1C" strokeWidth="5" strokeLinecap="round" />
+      <Path d="M100 18 Q160 48 152 112 Q126 120 100 112Z" fill={RED} />
+      <Path d="M100 50 Q136 58 154 78 L153 96 Q128 82 100 80Z" fill={YELLOW} />
+      <Path d="M92 28 Q58 58 60 108 Q76 114 92 110Z" fill={WHITE} />
+      <Path d="M36 138 Q38 110 66 110 Q94 110 96 138Z" fill="#B9803F" />
+      <Path d="M46 138 Q48 119 66 118 M57 138 Q58 122 66 118 M75 138 Q75 122 66 118 M86 138 Q85 119 66 118" stroke="#7D5226" strokeWidth="2" fill="none" />
+      <Circle cx="140" cy="112" r="7" fill={SKIN} />
+      <Path d="M131 140 Q131 119 140 119 Q150 119 149 140Z" fill={GREEN} />
+      <Path d="M146 122 L170 158" stroke="#4A2A1C" strokeWidth="3.5" strokeLinecap="round" />
+      <Path d="M4 122 Q26 138 60 138 H140 Q170 136 186 114 Q180 156 146 160 H48 Q14 158 4 122Z" fill="#3B1D14" />
+      <Path d="M14 137 Q30 147 60 147 H142 Q166 145 178 132" stroke={YELLOW} strokeWidth="3" fill="none" strokeLinecap="round" />
+    </Svg>
+  );
+}
+
 /** A nouka with a patched sail, rocking on the river. */
 export function Boat({ clock, w, y, palette }: { clock: Clock; w: number; y: number; palette: Palette }) {
   const size = 190;
@@ -19,27 +37,15 @@ export function Boat({ clock, w, y, palette }: { clock: Clock; w: number; y: num
   return (
     <Animated.View style={[{ position: 'absolute', top: y - 148 }, move]}>
       <Animated.View style={[{ transformOrigin: '50% 95%' }, rock]}>
-        <Svg width={size} height={170} viewBox="0 0 190 170">
-          <Path d="M96 138 V14" stroke="#4A2A1C" strokeWidth="5" strokeLinecap="round" />
-          <Path d="M100 18 Q160 48 152 112 Q126 120 100 112Z" fill={RED} />
-          <Path d="M100 50 Q136 58 154 78 L153 96 Q128 82 100 80Z" fill={YELLOW} />
-          <Path d="M92 28 Q58 58 60 108 Q76 114 92 110Z" fill={WHITE} />
-          <Path d="M36 138 Q38 110 66 110 Q94 110 96 138Z" fill="#B9803F" />
-          <Path d="M46 138 Q48 119 66 118 M57 138 Q58 122 66 118 M75 138 Q75 122 66 118 M86 138 Q85 119 66 118" stroke="#7D5226" strokeWidth="2" fill="none" />
-          <Circle cx="140" cy="112" r="7" fill={SKIN} />
-          <Path d="M131 140 Q131 119 140 119 Q150 119 149 140Z" fill={GREEN} />
-          <Path d="M146 122 L170 158" stroke="#4A2A1C" strokeWidth="3.5" strokeLinecap="round" />
-          <Path d="M4 122 Q26 138 60 138 H140 Q170 136 186 114 Q180 156 146 160 H48 Q14 158 4 122Z" fill="#3B1D14" />
-          <Path d="M14 137 Q30 147 60 147 H142 Q166 145 178 132" stroke={YELLOW} strokeWidth="3" fill="none" strokeLinecap="round" />
-        </Svg>
+        <BoatArt size={size} />
       </Animated.View>
       <View style={{ position: 'absolute', left: 26, top: 158, width: 140, height: 5, borderRadius: 3, backgroundColor: palette.shine, opacity: 0.6 }} />
     </Animated.View>
   );
 }
 
-function Wheel({ clock, x, size }: { clock: Clock; x: number; size: number }) {
-  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${easeOut(during(clock.get(), 450, 3600)) * 900}deg` }] }));
+function Wheel({ turn, x, size }: { turn: SharedValue<number>; x: number; size: number }) {
+  const spin = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.get()}deg` }] }));
   return (
     <Animated.View style={[{ position: 'absolute', left: x, bottom: 0, width: size, height: size }, spin]}>
       <Svg width={size} height={size} viewBox="0 0 60 60">
@@ -52,17 +58,17 @@ function Wheel({ clock, x, size }: { clock: Clock; x: number; size: number }) {
   );
 }
 
-/** A painted cycle rickshaw on the near road. */
-export function Rickshaw({ clock, w, bottom }: { clock: Clock; w: number; bottom: number }) {
-  const size = 230;
-  const move = useAnimatedStyle(() => ({ transform: [{ translateX: -size + (w * 0.5 + size * 0.88) * easeOut(during(clock.get(), 450, 3600)) }] }));
+const RICKSHAW = 230;
+
+/** Drawn 230 by 160. `turn` is how far the wheels have rolled, in degrees. */
+export function RickshawArt({ clock, turn }: { clock: Clock; turn: SharedValue<number> }) {
   const jolt = useAnimatedStyle(() => ({ transform: [{ translateY: 1.6 * sway(clock.get(), 330) }] }));
   return (
-    <Animated.View style={[{ position: 'absolute', bottom, width: size, height: 160 }, move]}>
-      <Wheel clock={clock} x={30} size={62} />
-      <Wheel clock={clock} x={162} size={58} />
+    <View style={{ width: RICKSHAW, height: 160 }}>
+      <Wheel turn={turn} x={30} size={62} />
+      <Wheel turn={turn} x={162} size={58} />
       <Animated.View style={jolt}>
-        <Svg width={size} height={160} viewBox="0 0 230 160">
+        <Svg width={RICKSHAW} height={160} viewBox="0 0 230 160">
           <Path d="M62 129 L118 126 L150 92 M118 126 L132 78 M132 88 L176 80 L190 131 M172 70 L178 84" stroke="#2A1518" strokeWidth="5" fill="none" strokeLinecap="round" strokeLinejoin="round" />
           <Path d="M172 70 L160 64" stroke="#2A1518" strokeWidth="5" strokeLinecap="round" />
           <Path d="M24 58 Q30 12 78 14 Q104 16 108 40 L92 52 Q70 44 58 88 H28Z" fill={RED} />
@@ -79,15 +85,27 @@ export function Rickshaw({ clock, w, bottom }: { clock: Clock; w: number; bottom
           <Path d="M128 78 L148 82 L154 104 L146 126" stroke="#3D6FD1" strokeWidth="9" fill="none" strokeLinecap="round" strokeLinejoin="round" />
         </Svg>
       </Animated.View>
+    </View>
+  );
+}
+
+/** A painted cycle rickshaw on the near road. */
+export function Rickshaw({ clock, w, bottom }: { clock: Clock; w: number; bottom: number }) {
+  const size = RICKSHAW;
+  const move = useAnimatedStyle(() => ({ transform: [{ translateX: -size + (w * 0.5 + size * 0.88) * easeOut(during(clock.get(), 450, 3600)) }] }));
+  const turn = useDerivedValue(() => easeOut(during(clock.get(), 450, 3600)) * 900);
+  return (
+    <Animated.View style={[{ position: 'absolute', bottom, width: size, height: 160 }, move]}>
+      <RickshawArt clock={clock} turn={turn} />
     </Animated.View>
   );
 }
 
-function Kite({ clock, x, y, size, delay, colors, id }: { clock: Clock; x: number; y: number; size: number; delay: number; colors: [string, string]; id: string }) {
+export function Kite({ clock, x, y, size, delay, colors, id, climb = 420 }: { clock: Clock; x: number; y: number; size: number; delay: number; colors: [string, string]; id: string; climb?: number }) {
   const style = useAnimatedStyle(() => {
     const ms = clock.get();
     const up = easeOut(during(ms, delay, delay + 1500));
-    return { opacity: during(ms, delay, delay + 250), transform: [{ translateX: x + 12 * sway(ms, 2600, delay) }, { translateY: y + (1 - up) * 420 + 9 * sway(ms, 1900, delay) }, { rotate: `${12 + 9 * sway(ms, 2300, delay)}deg` }] };
+    return { opacity: during(ms, delay, delay + 250), transform: [{ translateX: x + 12 * sway(ms, 2600, delay) }, { translateY: y + (1 - up) * climb + 9 * sway(ms, 1900, delay) }, { rotate: `${12 + 9 * sway(ms, 2300, delay)}deg` }] };
   });
   return (
     <Animated.View style={[{ position: 'absolute', transformOrigin: '50% 30%' }, style]}>
