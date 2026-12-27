@@ -1,8 +1,44 @@
+<div align="center">
+
+<img src="assets/images/icon.png" width="96" alt="Hishab Rakho icon">
+
 # Hishab Rakho · হিসাব রাখো
 
-An offline-first money notebook for Android, in English and Bangla. Record what you spend, earn, move between wallets, lend and borrow. It works without internet or an account, in an encrypted database on the phone. Signing in with Google is optional and keeps a copy in the user's own Google account.
+**Your money, written down.** A free money notebook for Android, in English and Bangla.
+Works without internet, keeps your records encrypted on your phone, and has no ads.
 
-Built with Expo SDK 58, React Native, TypeScript and SQLite.
+[![Download APK](https://img.shields.io/badge/Download-APK-B3122E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/souwmo04/Hishab_Rakho/releases/latest/download/hishab-rakho.apk)
+
+[All versions](https://github.com/souwmo04/Hishab_Rakho/releases) · [Privacy policy](docs/PRIVACY.md) · [MIT licence](LICENSE)
+
+</div>
+
+| Opening scene | Home | Guide |
+| :---: | :---: | :---: |
+| <img src="docs/images/opening.png" width="230" alt="Opening scene: a taka coin as the sun over a river"> | <img src="docs/images/home.png" width="230" alt="Home: a greeting, today's spending and this week's bars"> | <img src="docs/images/guide.png" width="230" alt="Guide: Poisha the coin points at the add button"> |
+| **Insights** | **Wallets** | **বাংলা, dark theme** |
+| <img src="docs/images/insights.png" width="230" alt="Insights: spending by category and by day"> | <img src="docs/images/money.png" width="230" alt="Money: wallets with their balances"> | <img src="docs/images/bangla.png" width="230" alt="Home in Bangla with the dark theme"> |
+
+The records in these pictures are made up.
+
+## Install
+
+1. On your phone, press **Download APK** above and open the file.
+2. If Android asks, allow installing from your browser or file app.
+3. Already have the app? Install over it. Your records stay.
+
+Needs Android 7 or newer.
+
+## What it does
+
+- **Write a cost in seconds.** Type an amount and save. Category, wallet, date and note are optional.
+- **See today first.** Home greets you by name and counts up what you spent today, then this week and this month.
+- **Know where your money is.** Cash, bKash, Nagad, Rocket, bank and card, with transfers between them.
+- **Remember who owes whom.** Money lent and borrowed, with part payments and due dates.
+- **Stay inside a limit.** Daily, weekly or monthly budgets that warn you before you pass them.
+- **Get it all back.** Sign in with Google and your records return after deleting the app or changing phones.
+
+---
 
 ## Run it
 
@@ -59,8 +95,9 @@ In the cloud with an Expo account: `npx eas-cli@latest build -p android --profil
 - **Budgets.** Daily, weekly or monthly, for everything or one category, with a warning near and over the limit.
 - **Activity.** Search and filters, editing, swipe to delete with undo.
 - **Privacy.** Encrypted database, PIN lock with fingerprint or face, hidden amounts.
-- **First-open guide.** You add, change and remove a real entry, then see the rest of the app. Settings shows it again.
-- **Account.** Continue with Google: records save by themselves to a private folder in the user's own Google Drive and come back after a reinstall.
+- **Opening scene.** A taka coin becomes the sun over a river. Sky, weather and traveller change with the hour, the season and every open; one touch skips it.
+- **First-open guide.** Poisha, a small coin, points at the real buttons while you add, change and remove an entry. Other screens show one short tip, once.
+- **Account.** Continue with Google: records save by themselves to a private folder in the user's own Google Drive and come back after a reinstall. Switching accounts keeps each person's records apart.
 - **Backup.** Password-encrypted backup file, restore with a preview, and CSV export.
 - English and Bangla, Latin or Bangla digits, light and dark themes, reduced-motion and screen-reader support.
 
@@ -112,12 +149,16 @@ Two views sit on top: `ledger` (every change to a wallet) and `activity` (everyt
 ## Known limits
 
 - **Without signing in or making a backup file, a lost phone or an uninstall loses the records.**
-- Google sign-in must be registered once by the app's owner before it works. See [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md).
+- If you build the app under your own name or key, Google sign-in must be registered for it first. See [docs/GOOGLE_SIGN_IN.md](docs/GOOGLE_SIGN_IN.md).
 - One account on two phones is not a live sync: saving pauses until the user combines the records.
 - Not built yet: recurring entries, bill reminders, savings goals, split bills, receipt photos and PDF reports.
 - One currency (taka).
 - A forgotten PIN cannot be recovered. Clearing the app's data removes the lock and the records with it.
 - iOS has not been built or tested.
-- Tested on an Android 17 emulator, not on a physical phone. Fingerprint unlock and saving to real cloud storage apps have not been tested.
+- Mostly tested on an Android 17 emulator. Installing and signing in with Google also work on a real phone. Fingerprint unlock and saving to other cloud apps have not been tested.
 
 Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
+
+## Licence
+
+[MIT](LICENSE)
