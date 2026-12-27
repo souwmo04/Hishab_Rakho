@@ -20,12 +20,12 @@ function Stars({ clock, w, h }: { clock: Clock; w: number; h: number }) {
   ));
 }
 
-function Cloud({ clock, x, y, size, speed, color }: { clock: Clock; x: number; y: number; size: number; speed: number; color: string }) {
+function Cloud({ clock, x, y, size, speed, strength }: { clock: Clock; x: number; y: number; size: number; speed: number; strength: number }) {
   const style = useAnimatedStyle(() => ({ transform: [{ translateX: x + clock.get() * speed }] }));
   return (
-    <Animated.View style={[{ position: 'absolute', top: y }, style]}>
+    <Animated.View style={[{ position: 'absolute', top: y, opacity: strength }, style]}>
       <Svg width={size} height={size * 0.42} viewBox="0 0 100 42">
-        <G fill={color}>
+        <G fill="#FFFFFF">
           <Ellipse cx="30" cy="28" rx="26" ry="12" />
           <Ellipse cx="66" cy="29" rx="30" ry="11" />
           <Circle cx="44" cy="19" r="15" />
@@ -37,7 +37,7 @@ function Cloud({ clock, x, y, size, speed, color }: { clock: Clock; x: number; y
 }
 
 function Birds({ clock, w, y, color }: { clock: Clock; w: number; y: number; color: string }) {
-  const flock = useAnimatedStyle(() => ({ transform: [{ translateX: w * 0.08 + clock.get() * 0.045 }, { translateY: y - clock.get() * 0.012 }] }));
+  const flock = useAnimatedStyle(() => ({ transform: [{ translateX: w * 0.2 + clock.get() * 0.045 }, { translateY: y - clock.get() * 0.012 }] }));
   const flap = useAnimatedStyle(() => ({ transform: [{ scaleY: 0.72 + 0.28 * sway(clock.get(), 420) }] }));
   return (
     <Animated.View style={[{ position: 'absolute' }, flock]}>
@@ -71,9 +71,9 @@ export function Sky({ clock, part, palette, w, h, horizon }: { clock: Clock; par
       </Svg>
       {part === 'night' ? <Stars clock={clock} w={w} h={horizon} /> : (
         <>
-          <Cloud clock={clock} x={-w * 0.05} y={horizon * 0.3} size={w * 0.36} speed={0.012} color="rgba(255,255,255,0.5)" />
-          <Cloud clock={clock} x={w * 0.68} y={horizon * 0.42} size={w * 0.42} speed={-0.01} color="rgba(255,255,255,0.42)" />
-          <Birds clock={clock} w={w} y={horizon * 0.62} color={palette.ink} />
+          <Cloud clock={clock} x={-w * 0.05} y={horizon * 0.3} size={w * 0.36} speed={0.012} strength={0.55} />
+          <Cloud clock={clock} x={w * 0.68} y={horizon * 0.42} size={w * 0.42} speed={-0.01} strength={0.45} />
+          <Birds clock={clock} w={w} y={horizon * 0.37} color={palette.ink} />
         </>
       )}
     </Animated.View>
