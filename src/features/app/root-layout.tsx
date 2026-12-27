@@ -15,6 +15,7 @@ import { useReducedMotion } from 'react-native-reanimated';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FeedbackHost } from '@/components/ui/feedback';
+import { GuideLayer } from '@/features/guide/guide-layer';
 import { NameSheet } from '@/features/settings/name-sheet';
 import { openAppDatabase } from '@/database/expo';
 import { useCountOpens } from '@/hooks/use-count-opens';
@@ -106,6 +107,7 @@ export function RootLayout() {
             <Stack.Screen name="onboarding" options={{ animation: 'fade' }} />
           </Stack.Protected>
         </Stack>
+        {onboarded && !opening ? <GuideLayer /> : null}
         <NameSheet />
         <FeedbackHost />
         {/* A Modal, so it also covers any open sheet when the app locks again. */}
