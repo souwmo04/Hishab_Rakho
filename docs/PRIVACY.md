@@ -6,13 +6,14 @@ Hishab Rakho is a personal money notebook for Android. The developer has no serv
 
 ## What stays on your phone
 
-Everything you write in the app (entries, wallets, categories, budgets, and money lent or borrowed) is kept in an encrypted database on your phone. The app has no ads and no analytics.
+Everything you write in the app (entries, wallets, categories, budgets, money lent or borrowed, and the name you ask to be called) is kept in an encrypted database on your phone. The app has no ads and no analytics.
 
 ## If you sign in with Google
 
 Signing in is optional. If you sign in:
 
-- The app receives your basic Google account details. It keeps your email address on your phone, to show which account is in use.
+- The app receives your basic Google account details. It keeps your email address on your phone, to show which account is in use, and suggests your first name as the name it greets you with. You can change that name.
+- The name you choose is saved with your records, so it comes back too.
 - The app saves copies of your records in a hidden folder that belongs to this app in your own Google Drive. It keeps the last five copies. It cannot see your other Drive files.
 - These copies are used only to bring your records back, for example after you reinstall the app or change phones.
 - The copies are protected by your Google account. They have no separate password. Google handles them under [its own privacy policy](https://policies.google.com/privacy).
@@ -28,6 +29,7 @@ If you make a backup or CSV file, you choose where it goes. Backup files can be 
 ## Deleting your information
 
 - Uninstalling the app removes the records from your phone.
+- When you sign out you can keep the records on the phone or remove them. Switching to another account removes the first account's records from the phone after saving them to that account.
 - Signing out stops new copies from being saved, but does not delete the ones already in Google Drive.
 - To delete those, open Google Drive on the web, go to Settings, then Manage apps, find Hishab Rakho, and choose to delete its hidden app data.
 - To remove the app's access, open your [Google account connections](https://myaccount.google.com/connections).
