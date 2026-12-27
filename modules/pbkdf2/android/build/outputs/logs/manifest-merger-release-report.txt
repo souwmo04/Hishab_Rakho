@@ -1,0 +1,16 @@
+-- Merging decision tree log ---
+manifest
+ADDED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml:2:13-83
+INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml:2:13-83
+	package
+		INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml
+	xmlns:android
+		ADDED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml:2:23-81
+uses-sdk
+INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml reason: use-sdk injection requested
+INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml
+INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml
+	android:targetSdkVersion
+		INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml
+	android:minSdkVersion
+		INJECTED from E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\tmp\ProcessLibraryManifest\release\tempAndroidManifest551412476710068360.xml

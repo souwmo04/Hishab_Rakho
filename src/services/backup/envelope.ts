@@ -2,7 +2,7 @@ import { countRecords, parseSnapshot, type Snapshot } from '@/database/backup';
 
 export const BACKUP_VERSION = 1;
 const FORMAT = 'hishab-rakho-backup';
-const KDF_ITERATIONS = 60_000;
+const KDF_ITERATIONS = 210_000;
 
 /** Crypto the envelope needs. The app uses expo-crypto and @noble/hashes; tests use node:crypto. */
 export interface BackupCrypto {

@@ -1,4 +1,4 @@
-const { withAppBuildGradle } = require('expo/config-plugins');
+const { withAppBuildGradle, withProjectBuildGradle } = require('expo/config-plugins');
 
 /** Inserts text once, right after an anchor, and fails loudly if a template change moved the anchor. */
 function insertAfter(source, anchor, text) {
@@ -7,13 +7,30 @@ function insertAfter(source, anchor, text) {
   return source.replace(anchor, `${anchor}\n${text}`);
 }
 
+/** The same path limit for libraries that compile their own C++, such as Reanimated. */
+const withShortLibraryPaths = (config) =>
+  withProjectBuildGradle(config, (mod) => {
+    const block = `
+subprojects { library ->
+    library.plugins.withId('com.android.library') {
+        library.android {
+            externalNativeBuild { cmake { buildStagingDirectory new File(rootDir, "cx/\${library.name}") } }
+            defaultConfig { externalNativeBuild { cmake { arguments "-DCMAKE_OBJECT_PATH_MAX=248" } } }
+        }
+    }
+}
+`;
+    if (!mod.modResults.contents.includes(block)) mod.modResults.contents += block;
+    return mod;
+  });
+
 /**
  * 1. Windows rejects paths over 260 characters. CMake replaces long object folders with a hash when
  *    given a limit, but only if the hash itself fits, so the build folder is kept short as well.
  * 2. Release builds are signed with the key described in /keystore.properties (never committed).
  *    Without that file they fall back to the debug key, so a fresh clone still builds.
  */
-module.exports = (config) =>
+const withReleaseSigning = (config) =>
   withAppBuildGradle(config, (mod) => {
     let gradle = mod.modResults.contents;
     gradle = insertAfter(
@@ -52,3 +69,5 @@ module.exports = (config) =>
     mod.modResults.contents = gradle;
     return mod;
   });
+
+module.exports = (config) => withShortLibraryPaths(withReleaseSigning(config));

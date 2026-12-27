@@ -76,6 +76,7 @@ src/
   i18n/           English and Bangla messages and dates
   utils/          Money (integer poisha), dates, ids
   theme/          Design tokens
+modules/pbkdf2/   Small Kotlin module that turns a backup password into a key quickly
 plugins/          Expo config plugin: Windows build paths and release signing
 tests/            Run against real SQLite through node:sqlite
 docs/             Design notes, Google Drive setup
@@ -114,5 +115,6 @@ Two views sit on top: `ledger` (every change to a wallet) and `activity` (everyt
 - One currency (taka).
 - A forgotten PIN cannot be recovered. Clearing the app's data removes the lock and the records with it.
 - iOS has not been built or tested.
+- Tested on an Android 17 emulator, not on a physical phone. Fingerprint unlock and saving to real cloud storage apps have not been tested.
 
 Design notes are in [docs/DESIGN.md](docs/DESIGN.md).
