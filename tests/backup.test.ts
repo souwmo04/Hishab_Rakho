@@ -1,9 +1,13 @@
+import { createCipheriv, createDecipheriv, createHash, pbkdf2Sync, randomBytes } from 'node:crypto';
+
 import { describe, expect, it } from 'vitest';
 
 import { mergeSnapshot, parseSnapshot, takeSnapshot } from '@/database/backup';
 import { migrate } from '@/database/migrations';
 import * as repo from '@/database/repositories';
 import { seed } from '@/database/seed';
+import { minorToDecimal, toCsv } from '@/services/backup/csv';
+import { inspectBackup, openBackup, sealBackup, type BackupCrypto } from '@/services/backup/envelope';
 
 import { openDb, tx } from './helpers';
 
@@ -66,5 +70,48 @@ describe('backup and restore', () => {
     for (const bad of [null, 5, { wallets: 'x' }, { wallets: [{}] }, { wallets: [{ id: 'a', name: {} }] }]) {
       expect(() => parseSnapshot(bad)).toThrow('backup_invalid');
     }
+  });
+});
+
+const nodeCrypto: BackupCrypto = {
+  randomHex: async (n) => randomBytes(n).toString('hex'),
+  sha256Hex: async (text) => createHash('sha256').update(text).digest('hex'),
+  deriveKeyHex: async (password, salt, iterations) => pbkdf2Sync(password, Buffer.from(salt, 'hex'), iterations, 32, 'sha256').toString('hex'),
+  encrypt: async (text, key) => {
+    const iv = randomBytes(12);
+    const c = createCipheriv('aes-256-gcm', Buffer.from(key, 'hex'), iv);
+    return Buffer.concat([iv, c.update(text, 'utf8'), c.final(), c.getAuthTag()]).toString('base64');
+  },
+  decrypt: async (sealed, key) => {
+    const b = Buffer.from(sealed, 'base64');
+    const d = createDecipheriv('aes-256-gcm', Buffer.from(key, 'hex'), b.subarray(0, 12));
+    d.setAuthTag(b.subarray(-16));
+    return d.update(b.subarray(12, -16), undefined, 'utf8') + d.final('utf8');
+  },
+};
+
+describe('backup file', () => {
+  it('round-trips with and without a password', async () => {
+    const db = await usedPhone();
+    const snapshot = await takeSnapshot(db);
+    for (const password of [null, 'গোপন কথা']) {
+      const text = await sealBackup(snapshot, password, nodeCrypto);
+      expect(text.includes('Rahim')).toBe(password === null);
+      expect(await inspectBackup(text, nodeCrypto)).toMatchObject({ encrypted: password !== null });
+      expect(await openBackup(text, password, nodeCrypto)).toEqual(snapshot);
+    }
+  });
+  it('detects wrong passwords, truncation, tampering and newer formats', async () => {
+    const text = await sealBackup(await takeSnapshot(await usedPhone()), 'secret1', nodeCrypto);
+    await expect(openBackup(text, 'secret2', nodeCrypto)).rejects.toThrow('wrong_password');
+    await expect(openBackup(text.slice(0, -40), 'secret1', nodeCrypto)).rejects.toThrow('backup_invalid');
+    const altered = JSON.parse(text) as { data: string; version: number };
+    await expect(openBackup(JSON.stringify({ ...altered, data: `A${altered.data.slice(1)}x` }), 'secret1', nodeCrypto)).rejects.toThrow('backup_invalid');
+    await expect(openBackup(JSON.stringify({ ...altered, version: 99 }), 'secret1', nodeCrypto)).rejects.toThrow('backup_newer');
+    await expect(openBackup('{}', null, nodeCrypto)).rejects.toThrow('backup_invalid');
+  });
+  it('writes safe CSV', () => {
+    expect(toCsv([['a,b', '=SUM(A1)', 'say "hi"', 5]])).toBe('\uFEFF"a,b",\'=SUM(A1),"say ""hi""",5\r\n');
+    expect(minorToDecimal(150_005)).toBe('1500.05');
   });
 });

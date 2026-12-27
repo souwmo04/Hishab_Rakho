@@ -1,0 +1,120 @@
+import { useState } from 'react';
+import { ScrollView, View } from 'react-native';
+import Animated, { FadeIn } from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+
+import { Button } from '@/components/ui/button';
+import { Chip, OptionRow } from '@/components/ui/fields';
+import { Icon } from '@/components/ui/icon';
+import { Press } from '@/components/ui/press';
+import { Txt } from '@/components/ui/txt';
+import { PERSONAS, WALLET_PRESETS, type Persona } from '@/constants/presets';
+import { seed } from '@/database/seed';
+import { useI18n } from '@/hooks/use-i18n';
+import { useColors, useHue } from '@/hooks/use-theme';
+import type { Language } from '@/i18n';
+import { haptic } from '@/services/haptics';
+import { mutate, setSettings, useApp } from '@/store/app';
+import { showToast } from '@/store/toast';
+import { fonts, GUTTER, radius, space } from '@/theme/tokens';
+
+const LANGUAGES: { value: Language; label: string }[] = [
+  { value: 'bn', label: 'বাংলা' },
+  { value: 'en', label: 'English' },
+];
+
+export function OnboardingScreen() {
+  const [step, setStep] = useState(0);
+  const [persona, setPersona] = useState<Persona>('student');
+  const [wallets, setWallets] = useState<string[]>(['cash']);
+  const [busy, setBusy] = useState(false);
+  const { t } = useI18n();
+  const colors = useColors();
+  const hue = useHue();
+  const insets = useSafeAreaInsets();
+  const language = useApp((s) => s.settings.language);
+
+  const finish = async () => {
+    setBusy(true);
+    try {
+      await mutate((db) => seed(db, persona, wallets));
+      await setSettings({ onboarded: true });
+    } catch {
+      showToast(t('save_failed'), { tone: 'error' });
+      setBusy(false);
+    }
+  };
+
+  if (step === 0) {
+    return (
+      <View style={{ flex: 1, backgroundColor: colors.cover, paddingTop: insets.top + space.xxxl, paddingBottom: insets.bottom + space.xl, paddingLeft: GUTTER + 26, paddingRight: GUTTER }}>
+        <StatusBar style="light" />
+        {/* The ledger's stitched binding, as on the app icon. */}
+        <View style={{ position: 'absolute', left: GUTTER, top: 0, bottom: 0, justifyContent: 'space-evenly' }}>
+          {Array.from({ length: 14 }, (_, i) => <View key={i} style={{ width: 5, height: 26, borderRadius: 3, backgroundColor: colors.marigold }} />)}
+        </View>
+        <Txt variant="label" tone="onCoverMuted">{t('app_name')}</Txt>
+        <Txt tone="onCover" accessibilityRole="header" style={{ fontFamily: fonts.heavy, fontSize: 50, lineHeight: 64, marginTop: space.md }}>{t('welcome')}</Txt>
+        <Txt tone="onCoverMuted" style={{ fontSize: 18, lineHeight: 28, marginTop: space.md }}>{t('welcome_body')}</Txt>
+        <View style={{ flex: 1 }} />
+        <View style={{ flexDirection: 'row', gap: space.sm, marginBottom: space.lg }}>
+          {LANGUAGES.map(({ value, label }) => {
+            const selected = value === language;
+            return (
+              <Press
+                key={value}
+                accessibilityRole="radio"
+                accessibilityState={{ checked: selected }}
+                onPress={() => {
+                  haptic.tap();
+                  void setSettings({ language: value, digits: value === 'bn' ? 'bangla' : 'latin' });
+                }}
+                style={{ flex: 1, minHeight: 52, borderRadius: radius.md, borderWidth: 1.5, borderColor: selected ? colors.onCover : colors.coverDeep, backgroundColor: colors.coverDeep, alignItems: 'center', justifyContent: 'center' }}>
+                <Txt tone={selected ? 'onCover' : 'onCoverMuted'}>{label}</Txt>
+              </Press>
+            );
+          })}
+        </View>
+        <Press onPress={() => setStep(1)} style={{ minHeight: 56, borderRadius: radius.md, backgroundColor: colors.marigold, alignItems: 'center', justifyContent: 'center' }}>
+          <Txt tone="onMarigold" style={{ fontFamily: fonts.bold, fontSize: 17 }}>{t('next')}</Txt>
+        </Press>
+      </View>
+    );
+  }
+
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.page, paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg }}>
+      <Animated.View key={step} entering={FadeIn.duration(220)} style={{ flex: 1 }}>
+        <ScrollView contentContainerStyle={{ paddingHorizontal: GUTTER, paddingBottom: space.xl }}>
+          <Txt variant="title" accessibilityRole="header">{t(step === 1 ? 'who_are_you' : 'which_wallets')}</Txt>
+          <Txt tone="inkMuted" style={{ marginTop: space.xs, marginBottom: space.xl }}>{t(step === 1 ? 'who_hint' : 'which_hint')}</Txt>
+          {step === 1 ? (
+            (Object.keys(PERSONAS) as Persona[]).map((key) => (
+              <OptionRow key={key} icon={PERSONAS[key].icon} iconColor={colors.ink} label={t(`persona_${key}`)} selected={key === persona} onPress={() => setPersona(key)} />
+            ))
+          ) : (
+            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+              {WALLET_PRESETS.map(({ key, icon, color }) => (
+                <Chip
+                  key={key}
+                  icon={icon}
+                  iconColor={hue(color)}
+                  label={t(`w_${key}` as 'w_cash')}
+                  selected={wallets.includes(key)}
+                  onPress={() => setWallets((list) => (list.includes(key) ? list.filter((k) => k !== key) : [...list, key]))}
+                />
+              ))}
+            </View>
+          )}
+        </ScrollView>
+      </Animated.View>
+      <View style={{ flexDirection: 'row', gap: space.md, paddingHorizontal: GUTTER, alignItems: 'center' }}>
+        <Press accessibilityLabel={t('back')} onPress={() => setStep(step - 1)} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center', borderRadius: radius.md, backgroundColor: colors.sunken }}>
+          <Icon name="back" color={colors.ink} />
+        </Press>
+        <Button style={{ flex: 1 }} disabled={busy || (step === 2 && wallets.length === 0)} label={t(step === 1 ? 'next' : 'start')} onPress={() => (step === 1 ? setStep(2) : void finish())} />
+      </View>
+    </View>
+  );
+}
