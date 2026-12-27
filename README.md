@@ -11,9 +11,9 @@ Works without internet, keeps your records encrypted on your phone, and has no a
 
 [All versions](https://github.com/souwmo04/Hishab_Rakho/releases) · [Privacy policy](docs/PRIVACY.md) · [MIT licence](LICENSE)
 
-[<img src="docs/images/video.webp" width="300" alt="Moving preview of the Hishab Rakho video">](https://github.com/souwmo04/Hishab_Rakho/blob/main/docs/video/hishab-rakho.mp4)
+[<img src="docs/images/video.webp" width="300" alt="Moving preview of the Hishab Rakho video">](https://cdn.jsdelivr.net/gh/souwmo04/Hishab_Rakho@main/docs/video/hishab-rakho.mp4)
 
-**[▶ Watch the 1-minute video with sound](https://github.com/souwmo04/Hishab_Rakho/blob/main/docs/video/hishab-rakho.mp4)**
+**[▶ Watch the 1-minute video with sound](https://cdn.jsdelivr.net/gh/souwmo04/Hishab_Rakho@main/docs/video/hishab-rakho.mp4)**
 
 </div>
 
