@@ -1,9 +1,0 @@
-expo.modules.pbkdf2-pngs-0 E:\project\Hishab_nikash\modules\pbkdf2\android\build\generated\res\pngs\release
-expo.modules.pbkdf2-updated_navigation_xml-1 E:\project\Hishab_nikash\modules\pbkdf2\android\build\generated\updated_navigation_xml\release
-expo.modules.pbkdf2-mergeReleaseResources-2 E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\incremental\release\mergeReleaseResources\merged.dir
-expo.modules.pbkdf2-mergeReleaseResources-3 E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\incremental\release\mergeReleaseResources\stripped.dir
-expo.modules.pbkdf2-release-4 E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\merged_res\release\mergeReleaseResources
-expo.modules.pbkdf2-release-5 E:\project\Hishab_nikash\modules\pbkdf2\android\build\intermediates\packaged_res\release\packageReleaseResources
-expo.modules.pbkdf2-main-6 E:\project\Hishab_nikash\modules\pbkdf2\android\src\main\res
-expo.modules.pbkdf2-release-7 E:\project\Hishab_nikash\modules\pbkdf2\android\src\release\res
-gradleHome-0 C:\Users\User\.gradle

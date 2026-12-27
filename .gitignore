@@ -48,3 +48,6 @@ build-*.log
 *.apk
 credentials.json
 keystore.properties
+
+# Build output of local native modules
+/modules/*/android/build/
