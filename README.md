@@ -11,6 +11,10 @@ Works without internet, keeps your records encrypted on your phone, and has no a
 
 [All versions](https://github.com/souwmo04/Hishab_Rakho/releases) · [Privacy policy](docs/PRIVACY.md) · [MIT licence](LICENSE)
 
+[<img src="docs/images/video.webp" width="300" alt="Moving preview of the Hishab Rakho video">](https://github.com/souwmo04/Hishab_Rakho/blob/main/docs/video/hishab-rakho.mp4)
+
+**[▶ Watch the 1-minute video with sound](https://github.com/souwmo04/Hishab_Rakho/blob/main/docs/video/hishab-rakho.mp4)**
+
 </div>
 
 | Opening scene | Home | Guide |
@@ -19,7 +23,7 @@ Works without internet, keeps your records encrypted on your phone, and has no a
 | **Insights** | **Wallets** | **বাংলা, dark theme** |
 | <img src="docs/images/insights.png" width="230" alt="Insights: spending by category and by day"> | <img src="docs/images/money.png" width="230" alt="Money: wallets with their balances"> | <img src="docs/images/bangla.png" width="230" alt="Home in Bangla with the dark theme"> |
 
-The records in these pictures are made up.
+The records in these pictures and the video are made up.
 
 ## Install
 
