@@ -132,6 +132,14 @@ export async function mergeSnapshot(
   return report;
 }
 
+/** Empties this phone for another account. Settings stay; children go before the rows they point to. */
+export async function eraseRecords(db: Db): Promise<void> {
+  await db.tx(async () => {
+    for (const name of [...NAMES].reverse()) await db.run(`DELETE FROM ${name}`);
+    await db.run('DELETE FROM backup_log');
+  });
+}
+
 export async function logBackup(db: Db, id: string, action: 'export' | 'restore', target: 'file' | 'drive', records: number): Promise<void> {
   await db.run('INSERT INTO backup_log (id, action, target, records, created_at) VALUES (?,?,?,?,?)', [id, action, target, records, Date.now()]);
 }
