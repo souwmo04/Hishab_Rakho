@@ -43,7 +43,7 @@ export const en = {
   // Name and account
   your_name: 'Your name', name_title: 'What should we call you?', name_hint: 'Your name', name_why: 'It greets you on Home. You can change it any time.',
   hi_name: 'Hi, {name}', hi: 'Hi there', add_name: 'Add your name', you_spent_today: 'You spent today',
-  save_account: 'Save your account for next time', save_account_body: 'Sign in with Google and your records come back, even if you delete the app or change phones.', without_account: 'Continue without signing in',
+  save_account: 'Save your account', save_account_body: 'Sign in with Google to save it for next time. Your records come back even if you delete the app or change phones.', without_account: 'Continue without signing in',
   switch_account: 'Switch account', switch_hint: 'Use another Google account on this phone', switch_q: 'Switch to another account?', switch_body: 'Your records are saved to this account first. Then they leave this phone and the other account’s records take their place. Switch back any time to see yours again.', switch_same: 'You chose the same account. Nothing changed.', switched: 'Now using {email}',
   save_first: 'Your records couldn’t be saved to your account, so nothing was changed. Check the internet and try again.',
   sign_out_keep: 'Keep records on this phone', sign_out_erase: 'Remove records from this phone', sign_out_erase_hint: 'They are saved to your account first. Sign in again to get them back.',
@@ -88,8 +88,7 @@ export const en = {
   tip_insights_body: 'Touch a bar or a colour to see its amount.',
   tip_budgets: 'Set a limit',
   tip_budgets_body: 'I’ll warn you before you spend past it.',
-  tip_backup: 'A second copy',
-  tip_backup_body: 'Keep a backup file outside this phone, just in case.',
+ 
   account: 'Your account', continue_google: 'Continue with Google', account_why: 'Sign in so your records come back if you delete the app or change phones. New here? This creates your account too.', account_where: 'Your records are saved in a private folder in your own Google account, protected by your Google sign-in. Nobody else receives them.', signed_in: 'Signed in. Your records will be saved to your account.', account_saved: 'Saved to your account: {when}', account_not_saved: 'Not saved to your account yet', account_saving: 'Saving to your account…', account_waiting: 'Couldn’t save to your account. It will try again when you next open the app.', account_expired: 'Please sign in again to keep saving.', account_other_copy: 'Your account has records that may not be on this phone. Saving is paused until you check them.', account_see_copy: 'Check saved records', account_found: 'Records in your account', account_save_now: 'Save now', sign_out: 'Sign out', sign_out_q: 'Sign out?', sign_out_body: 'Your records stay on this phone and in your Google account, but new changes won’t be saved to the account.', sign_in_not_ready: 'Google sign-in isn’t set up for this app yet.', cloud_unreachable: 'Couldn’t reach your Google account. Check the internet and try again. Your records on this phone are safe.',
   // Onboarding
   welcome: 'Your money, written down.', welcome_body: 'Works without internet. No account needed, but signing in keeps your records safe.', who_are_you: 'What describes you best?', who_hint: 'This only picks starting categories. You can change all of them later.', which_wallets: 'Where do you keep money?', which_hint: 'Add balances now or later.', start: 'Start recording',
