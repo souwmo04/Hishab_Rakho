@@ -10,6 +10,8 @@ import { formatMoney, localizeDigits, type Digits } from '@/utils/money';
 import { RollingAmount } from './rolling-amount';
 
 const FRAME_MS = 32;
+/** Zero stays for a moment, until the app has finished sliding onto the screen. */
+const WAIT_MS = 350;
 
 /** A total that counts up from zero every time the app is opened, then behaves as a rolling amount. */
 export function CountingAmount({ minor, hidden, spoken, color, digits, size = 64 }: { minor: number; hidden: boolean; spoken: string; color: string; digits: Digits; size?: number }) {
@@ -21,10 +23,10 @@ export function CountingAmount({ minor, hidden, spoken, color, digits, size = 64
 
   useEffect(() => {
     if (opens === 0 || done) return;
-    const start = Date.now();
+    const start = Date.now() + WAIT_MS;
     const length = countUpMs(minor);
     const timer = setInterval(() => {
-      const progress = Math.min(1, (Date.now() - start) / length);
+      const progress = Math.min(1, Math.max(0, Date.now() - start) / length);
       setCounted({ opens, progress });
       if (progress >= 1) clearInterval(timer);
     }, FRAME_MS);
