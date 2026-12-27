@@ -9,6 +9,7 @@ import { Cover } from '@/components/ui/layout';
 import { Press } from '@/components/ui/press';
 import { Stitches } from '@/components/ui/stitches';
 import { Txt } from '@/components/ui/txt';
+import { amountEnd, CoverScene } from '@/features/app/cover-scene';
 import { useI18n } from '@/hooks/use-i18n';
 import { useColors } from '@/hooks/use-theme';
 import { haptic } from '@/services/haptics';
@@ -16,9 +17,13 @@ import { setSettings, useApp } from '@/store/app';
 import { openNameSheet } from '@/store/name-sheet';
 import { space } from '@/theme/tokens';
 import type { BudgetPeriod } from '@/types/models';
+import { formatMoney } from '@/utils/money';
 
 import type { Dashboard, HomePeriod } from './use-dashboard';
 
+const BARS = 76;
+/** A darker patch that still shows on the scene's water. */
+const WELL = 'rgba(0,0,0,0.26)';
 const BUDGET_FOR: Record<HomePeriod, BudgetPeriod> = { day: 'daily', week: 'weekly', month: 'monthly' };
 
 export function SpendingCover({ data }: { data: Dashboard }) {
@@ -28,6 +33,7 @@ export function SpendingCover({ data }: { data: Dashboard }) {
   const userName = useApp((s) => s.settings.userName);
   const [period, setPeriod] = useState<HomePeriod>('day');
   const [picked, setPicked] = useState<string | null>(null);
+  const [horizon, setHorizon] = useState<number>();
 
   const days = period === 'month' ? data.monthDays : data.weekDays;
   const day = days.find((d) => d.date === picked);
@@ -49,6 +55,8 @@ export function SpendingCover({ data }: { data: Dashboard }) {
 
   return (
     <Cover style={{ gap: space.lg }}>
+      {/* The bars stand on the river bank. */}
+      {horizon === undefined ? null : <CoverScene horizon={horizon} coinTop={78} amountTo={amountEnd(hideAmounts ? '' : formatMoney(amount), 64)} travels />}
       <View style={{ flexDirection: 'row', alignItems: 'center', marginRight: -space.md }}>
         <Press shrink={0.98} onPress={openNameSheet} accessibilityHint={t('your_name')} style={{ flex: 1, minHeight: 48, justifyContent: 'center' }}>
           <Txt variant="title" tone="onCover" numberOfLines={1} style={{ lineHeight: 34 }}>{userName ? t('hi_name', { name: userName }) : t('hi')}</Txt>
@@ -58,15 +66,17 @@ export function SpendingCover({ data }: { data: Dashboard }) {
         <IconButton icon="settings" label={t('settings')} color={colors.onCover} onPress={() => router.push('/settings')} />
       </View>
 
-      <View>
+      {/* Touches pass through to the coin. */}
+      <View pointerEvents="none">
         <Txt variant="heading" tone="onCoverMuted">{heading}</Txt>
         <CountingAmount minor={amount} hidden={hideAmounts} spoken={`${heading}: ${money(amount)}`} color={colors.onCover} digits={digits} />
         <Txt variant="label" tone="onCoverMuted">{t('daily_average', { amount: money(data.averageMinor) })}</Txt>
       </View>
 
+      <View onLayout={(e) => setHorizon(e.nativeEvent.layout.y + BARS)}>
       <Bars
         key={period === 'month' ? 'month' : 'week'}
-        height={76}
+        height={BARS}
         color="rgba(255,255,255,0.42)"
         selectedColor={colors.marigold}
         baseline="rgba(255,255,255,0.3)"
@@ -80,10 +90,11 @@ export function SpendingCover({ data }: { data: Dashboard }) {
           spoken: `${relativeDate(d.date)}, ${money(d.total)}`,
         }))}
       />
+      </View>
 
       {budget && budgetText ? (
         <View style={{ gap: space.sm }}>
-          <Stitches ratio={budget.spentMinor / budget.limitMinor} label={budgetText} on={left < 0 ? '#FFFFFF' : colors.marigold} off={colors.coverDeep} />
+          <Stitches ratio={budget.spentMinor / budget.limitMinor} label={budgetText} on={left < 0 ? '#FFFFFF' : colors.marigold} off={WELL} />
           <Txt variant="label" tone="onCover">{budgetText}</Txt>
         </View>
       ) : null}
@@ -103,7 +114,7 @@ export function SpendingCover({ data }: { data: Dashboard }) {
                 setPeriod(key);
                 setPicked(null);
               }}
-              style={{ flex: 1, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: 12, backgroundColor: selected ? colors.coverDeep : 'transparent', borderWidth: 1, borderColor: colors.coverDeep }}>
+              style={{ flex: 1, paddingVertical: space.sm, paddingHorizontal: space.md, borderRadius: 12, backgroundColor: selected ? WELL : 'transparent', borderWidth: 1, borderColor: selected ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.18)' }}>
               <Txt variant="meta" tone={selected ? 'onCover' : 'onCoverMuted'} numberOfLines={1}>{label}</Txt>
               <Txt variant="amount" tone="onCover" tabular numberOfLines={1}>{value >= 10_000_000 ? `৳${compact(value)}` : money(value)}</Txt>
             </Press>
