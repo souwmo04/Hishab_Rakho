@@ -7,7 +7,7 @@
 **Your money, written down.** A free money notebook for Android, in English and Bangla.
 Works without internet, keeps your records encrypted on your phone, and has no ads.
 
-[![Download APK](https://img.shields.io/badge/Download-APK-B3122E?style=for-the-badge&logo=android&logoColor=white)](https://github.com/souwmo04/Hishab_Rakho/releases/latest/download/hishab-rakho.apk)
+[<img src="docs/images/download.svg" width="280" alt="Download for Android">](https://github.com/souwmo04/Hishab_Rakho/releases/latest/download/hishab-rakho.apk)
 
 [All versions](https://github.com/souwmo04/Hishab_Rakho/releases) · [Privacy policy](docs/PRIVACY.md) · [MIT licence](LICENSE)
 
@@ -23,7 +23,7 @@ The records in these pictures are made up.
 
 ## Install
 
-1. On your phone, press **Download APK** above and open the file.
+1. On your phone, press **Download for Android** above and open the file.
 2. If Android asks, allow installing from your browser or file app.
 3. Already have the app? Install over it. Your records stay.
 
