@@ -2,14 +2,14 @@ import { createHash } from 'node:crypto';
 
 import { describe, expect, it } from 'vitest';
 
-import { mergeSnapshot, takeSnapshot } from '@/database/backup';
+import { countRecords, eraseRecords, mergeSnapshot, takeSnapshot } from '@/database/backup';
 import { migrate } from '@/database/migrations';
 import * as repo from '@/database/repositories';
 import { seed } from '@/database/seed';
-import { openBackup, type BackupCrypto } from '@/services/backup/envelope';
+import { inspectBackup, openBackup, type BackupCrypto } from '@/services/backup/envelope';
 import { pushToAccount, type AccountState, type CloudStore } from '@/services/backup/sync';
 
-import { freshDb, openDb, tx } from './helpers';
+import { freshDb, openDb, tx, wallet } from './helpers';
 
 const unused = async () => {
   throw new Error('account copies have no password');
@@ -85,5 +85,41 @@ describe('saving to an account', () => {
     await migrate(db);
     expect((await pushToAccount(db, cloud, signedIn('x'), crypto)).result).toBe('same');
     expect(files).toHaveLength(0);
+  });
+
+  it('carries the user name, and saves again when only the name changed', async () => {
+    const { files, cloud } = memoryCloud();
+    const db = await freshDb();
+    const first = await pushToAccount(db, cloud, signedIn('a'), crypto, 1, 'Rahim');
+    expect((await inspectBackup(files[0].content, crypto)).name).toBe('Rahim');
+    expect((await pushToAccount(db, cloud, first.state, crypto, 2, 'Rahim')).result).toBe('same');
+    expect((await pushToAccount(db, cloud, first.state, crypto, 3, 'Karim')).result).toBe('saved');
+  });
+});
+
+describe('switching accounts', () => {
+  it('empties every table so two people never see each other’s records', async () => {
+    const db = await freshDb();
+    await repo.saveTransaction(db, tx());
+    await db.run("INSERT INTO debts (id, direction, person, amount_minor, wallet_id, occurred_at, local_date, updated_at) VALUES ('d','lent','Tania',500,'cash',1,'2026-12-27',1)");
+    await db.run("INSERT INTO repayments (id, debt_id, amount_minor, wallet_id, occurred_at, local_date, updated_at) VALUES ('r','d',100,'cash',2,'2026-12-27',1)");
+    await db.run("INSERT INTO settings (key, value) VALUES ('language', '\"bn\"')");
+    await eraseRecords(db);
+    expect(countRecords(await takeSnapshot(db))).toBe(0);
+    expect(await repo.readSettings(db)).toEqual({ language: '"bn"' });
+  });
+
+  it('gives each account back exactly its own records', async () => {
+    const mine = memoryCloud();
+    const db = await freshDb();
+    await repo.saveTransaction(db, tx({ amountMinor: 700 }));
+    const before = await takeSnapshot(db);
+    await pushToAccount(db, mine.cloud, signedIn('phone'), crypto);
+    await eraseRecords(db);
+    await repo.saveWallet(db, wallet('other'));
+    await eraseRecords(db);
+    const copy = (await mine.cloud.latest())!;
+    await mergeSnapshot(db, await openBackup(await mine.cloud.read(copy.id), null, crypto));
+    expect(await takeSnapshot(db)).toEqual(before);
   });
 });
