@@ -2,7 +2,7 @@
   "expo": {
     "name": "Hishab Rakho",
     "slug": "hishab-rakho",
-    "version": "1.1.0",
+    "version": "1.2.0",
     "orientation": "portrait",
     "platforms": [
       "android",
@@ -17,7 +17,7 @@
     },
     "android": {
       "package": "com.hishabrakho.app",
-      "versionCode": 2,
+      "versionCode": 3,
       "allowBackup": false,
       "adaptiveIcon": {
         "backgroundColor": "#B3122E",
