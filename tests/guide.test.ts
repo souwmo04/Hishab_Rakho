@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { nextStep, type GuideEvent, type GuideStep } from '@/features/guide/steps';
+import { nextStep, tipFor, type GuideEvent, type GuideStep } from '@/features/guide/steps';
 
 const walk = (events: GuideEvent[], hasEntry = true) => {
   const seen: (GuideStep | null)[] = ['start'];
@@ -9,18 +9,26 @@ const walk = (events: GuideEvent[], hasEntry = true) => {
 };
 
 describe('first-open guide', () => {
-  it('moves on when the entry is added, changed and removed, then tours the app and ends', () => {
-    expect(walk(['next', 'added', 'changed', 'removed', 'next', 'next', 'next', 'next', 'next', 'next', 'next'])).toEqual(
-      ['start', 'add', 'edit', 'remove', 'removed', 'find', 'money', 'insights', 'home', 'settings', 'end', null]);
+  it('moves on when the entry is really added, changed and removed', () => {
+    expect(walk(['next', 'added', 'changed', 'removed', 'next'])).toEqual(['start', 'add', 'edit', 'remove', 'end', null]);
   });
-  it('skips changing and removing when nothing was added', () => {
-    expect(walk(['next', 'next'], false)).toEqual(['start', 'add', 'find']);
+  it('stops at once when the user skips adding', () => {
+    expect(walk(['next', 'next'], false)).toEqual(['start', 'add', null]);
   });
   it('lets the user keep the entry, or remove it early', () => {
-    expect(nextStep('remove', 'next', true)).toBe('find');
-    expect(nextStep('edit', 'removed', true)).toBe('removed');
+    expect(nextStep('remove', 'next', true)).toBe('end');
+    expect(nextStep('edit', 'removed', true)).toBe('end');
   });
   it('ignores entries made outside the practice steps', () => {
-    for (const event of ['added', 'changed', 'removed'] as const) expect(nextStep('money', event, true)).toBe('money');
+    for (const event of ['added', 'changed', 'removed'] as const) expect(nextStep('end', event, true)).toBe('end');
+  });
+});
+
+describe('tips', () => {
+  it('shows each tip once and never during the guide', () => {
+    expect(tipFor('/money', [], false)).toBe('money');
+    expect(tipFor('/money', ['money'], false)).toBeNull();
+    expect(tipFor('/money', [], true)).toBeNull();
+    expect(tipFor('/entry', [], false)).toBeNull();
   });
 });
